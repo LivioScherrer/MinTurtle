@@ -18358,13 +18358,13 @@
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/3dmodels/XIAO-ESP32-S3-DIP.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -1.8 -5.1 0.0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -90 0 0)
 			)
 		)
 	)
