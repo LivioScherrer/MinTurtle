@@ -59,6 +59,7 @@ hardware/
   MinTurtle_V3.kicad_pcb   Platinenlayout (KiCad 9)
   MinTurtle_V3.kicad_pro   Projektdatei
   3d-models/               3D-Druckteile des Roboters (STEP)
+  production/              Gerber-ZIP, BOM, CPL, IPC-Netlist (JLCPCB)
   docs/                    Roboterfoto, 3D-PCB-Ansichten, Schaltplan-PDF, Thermik-Plot
   LICENSE                  CERN-OHL-P-2.0
 software/
