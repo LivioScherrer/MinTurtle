@@ -83,8 +83,12 @@ static void announce() {
   Serial.println("   3. Browser   : http://192.168.4.1");
   Serial.println("=====================================================");
   Serial.println("");
-  Serial.printf("WIFI:T:WPA;S:%s;P:%s;;\n", webUiSsid().c_str(),
-                webUiPassword().c_str());
+  if (webUiPassword().length() > 0) {
+    Serial.printf("WIFI:T:WPA;S:%s;P:%s;;\n", webUiSsid().c_str(),
+                  webUiPassword().c_str());
+  } else {
+    Serial.printf("WIFI:T:nopass;S:%s;;\n", webUiSsid().c_str());
+  }
 }
 
 void apSignalTick() {

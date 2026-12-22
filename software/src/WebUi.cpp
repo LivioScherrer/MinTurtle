@@ -599,7 +599,11 @@ void webUiStart() {
   Serial.println("=====================================================");
   Serial.printf("[WEB] Ohne Geraet geht es nach %u min wieder aus.\n",
                 (unsigned)(WEBUI_IDLE_TIMEOUT_MS / 60000));
-  Serial.printf("WIFI:T:WPA;S:%s;P:%s;;\n", s_ssid.c_str(), password.c_str());
+  if (password.length() > 0) {
+    Serial.printf("WIFI:T:WPA;S:%s;P:%s;;\n", s_ssid.c_str(), password.c_str());
+  } else {
+    Serial.printf("WIFI:T:nopass;S:%s;;\n", s_ssid.c_str());
+  }
 }
 
 void webUiStop() {

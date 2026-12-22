@@ -105,15 +105,22 @@ bool resetI2CBus() {
     Serial.println("[SENSOR] resetI2CBus: I2C-Bus belegt -> Bus nicht angefasst");
     return false;
   }
-  pinMode(SDA_PIN, OUTPUT);
+  Wire.end();
+  pinMode(SDA_PIN, INPUT_PULLUP);
   pinMode(SCL_PIN, OUTPUT);
+  digitalWrite(SCL_PIN, HIGH);
+  delayMicroseconds(5);
   for (int i = 0; i < 9; i++) {
-    digitalWrite(SDA_PIN, LOW);
-    pinMode(SCL_PIN, OUTPUT); digitalWrite(SCL_PIN, HIGH); delayMicroseconds(5);
-    digitalWrite(SCL_PIN, LOW); delayMicroseconds(5);
+    if (digitalRead(SDA_PIN) == HIGH) break;
+    digitalWrite(SCL_PIN, LOW);  delayMicroseconds(5);
+    digitalWrite(SCL_PIN, HIGH); delayMicroseconds(5);
   }
-  pinMode(SDA_PIN, INPUT);
-  pinMode(SCL_PIN, INPUT);
+  // Saubere I2C STOP-Bedingung erzeugen (SDA LOW -> SCL HIGH -> SDA HIGH)
+  pinMode(SDA_PIN, OUTPUT);
+  digitalWrite(SDA_PIN, LOW);  delayMicroseconds(5);
+  digitalWrite(SCL_PIN, HIGH); delayMicroseconds(5);
+  pinMode(SDA_PIN, INPUT_PULLUP); delayMicroseconds(5);
+  pinMode(SCL_PIN, INPUT_PULLUP);
   Wire.begin(SDA_PIN, SCL_PIN);
   i2cBusUnlock();
   return true;
@@ -152,7 +159,10 @@ void colorSensorTask(void* parameter) {
     if (colorSensorOk) {
       uint16_t rawR = 0, rawG = 0, rawB = 0, rawC = 0;
       if (!i2cBusLock(30)) { vTaskDelayUntil(&lastWakeTime, period); continue; }
-      tcs.getRawData(&rawR, &rawG, &rawB, &rawC);
+      rawC = tcs.read16(TCS34725_CDATAL);
+      rawR = tcs.read16(TCS34725_RDATAL);
+      rawG = tcs.read16(TCS34725_GDATAL);
+      rawB = tcs.read16(TCS34725_BDATAL);
       i2cBusUnlock();
 
       if (xSemaphoreTake(colorSem, pdMS_TO_TICKS(20)) == pdTRUE) {

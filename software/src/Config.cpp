@@ -111,8 +111,8 @@ void configLoad() {
     prefs.putFloat("quizDeg", config.quizTurnDeg);
     prefs.putUInt("geoSig", sig);
   }
-  configValidate();
   prefs.end();
+  configValidate();
 }
 
 void configResetGeometry() {

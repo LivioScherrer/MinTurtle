@@ -1,105 +1,65 @@
 #include "Motor.h"
 #include "Config.h"
 #include "BLEManager.h"
-#include <AccelStepper.h>
+#include <FastAccelStepper.h>
 #include <TMCStepper.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <freertos/semphr.h>
-#include <esp_timer.h>
 #include <esp_task_wdt.h>
 
 namespace {
 
-  AccelStepper stepperL(AccelStepper::DRIVER, PIN_STEP_L, PIN_DIR_L);
-  AccelStepper stepperR(AccelStepper::DRIVER, PIN_STEP_R, PIN_DIR_R);
+  FastAccelStepperEngine engine;
+  FastAccelStepper* stepperL = nullptr;
+  FastAccelStepper* stepperR = nullptr;
 
   SemaphoreHandle_t motorMutex = nullptr;
 
   bool motorReady = false;
 
-  TaskHandle_t motorTaskHandle = nullptr;
-  esp_timer_handle_t pulseTimer = nullptr;
-
   volatile bool posActiveL = false;
   volatile bool posActiveR = false;
-  volatile long remainingL = 0;
-  volatile long remainingR = 0;
+
+  int8_t   s_cmdDir[2]   = {0, 0};
+  uint32_t s_cmdHz[2]    = {0, 0};
+  uint32_t s_cmdAccel[2] = {0, 0};
+
+  void clearSpeedCache(int idx) {
+    s_cmdDir[idx] = 0;
+    s_cmdHz[idx] = 0;
+    s_cmdAccel[idx] = 0;
+  }
 
   volatile bool s_rampOn = true;
   volatile float s_accel = 0.0f;
 
-  volatile float s_curL = 0.0f, s_tgtL = 0.0f;
-  volatile float s_curR = 0.0f, s_tgtR = 0.0f;
+  constexpr uint32_t INSTANT_ACCEL_STEPS_S2 = 500000u;
 
-  void stepperHalt(AccelStepper& s) {
-    s.setCurrentPosition(s.currentPosition());
+  uint32_t clampSpeedHz(float speedStepsS) {
+    float a = fabsf(speedStepsS);
+    if (a < 1.0f) return 1u;
+    if (a > 100000.0f) return 100000u;
+    return (uint32_t)(a + 0.5f);
   }
 
-  void rampStep(AccelStepper& s, volatile float& cur, float tgt, float maxDelta) {
-    if (cur == tgt) return;
-    if (!(maxDelta > 0.0f)) {
-      cur = tgt; s.setSpeed(tgt); return;
-    }
-    const float diff = tgt - cur;
-    if (diff > maxDelta)       cur += maxDelta;
-    else if (diff < -maxDelta) cur -= maxDelta;
-    else                       cur = tgt;
-    s.setSpeed(cur);
+  uint32_t effectiveAccel(bool useRamp) {
+    if (!useRamp || !s_rampOn || !(s_accel > 0.0f)) return INSTANT_ACCEL_STEPS_S2;
+    if (s_accel < 10.0f) return 10u;
+    if (s_accel > (float)INSTANT_ACCEL_STEPS_S2) return INSTANT_ACCEL_STEPS_S2;
+    return (uint32_t)(s_accel + 0.5f);
   }
 
-static volatile bool s_emergency = false;
-
-  void motorTaskLoop(void* param) {
-    int64_t lastUs = esp_timer_get_time();
-    for (;;) {
-      ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-      if (xSemaphoreTake(motorMutex, pdMS_TO_TICKS(2)) == pdTRUE) {
-        const bool ramp = s_rampOn;
-        const int64_t nowUs = esp_timer_get_time();
-        float dt = (float)(nowUs - lastUs) / 1000000.0f;
-        lastUs = nowUs;
-        if (!(dt > 0.0f))      dt = 0.0f;
-        else if (dt > 0.05f)   dt = 0.05f;
-        const float maxDelta = s_accel * dt;
-        if (posActiveL) {
-          const long beforeL = stepperL.currentPosition();
-          if (ramp) stepperL.run(); else stepperL.runSpeed();
-          if (stepperL.currentPosition() != beforeL) {
-            if (--remainingL <= 0) {
-              remainingL = 0;
-              posActiveL = false;
-              stepperL.setSpeed(0.0f);
-            }
-          }
-        } else {
-          rampStep(stepperL, s_curL, s_tgtL, maxDelta);
-          stepperL.runSpeed();
-        }
-        if (posActiveR) {
-          const long beforeR = stepperR.currentPosition();
-          if (ramp) stepperR.run(); else stepperR.runSpeed();
-          if (stepperR.currentPosition() != beforeR) {
-            if (--remainingR <= 0) {
-              remainingR = 0;
-              posActiveR = false;
-              stepperR.setSpeed(0.0f);
-            }
-          }
-        } else {
-          rampStep(stepperR, s_curR, s_tgtR, maxDelta);
-          stepperR.runSpeed();
-        }
-        xSemaphoreGive(motorMutex);
-      }
-    }
+  void stepperHalt(FastAccelStepper* s) {
+    if (s) s->forceStop();
   }
 
-  void pulseTimerCb(void* arg) {
-    if (motorTaskHandle != nullptr) {
-      xTaskNotifyGive(motorTaskHandle);
-    }
+  float currentSpeedSigned(FastAccelStepper* s) {
+    if (!s) return 0.0f;
+    return (float)s->getCurrentSpeedInMilliHz() / 1000.0f;
   }
+
+  static volatile bool s_emergency = false;
 
 
   class TMC2209Diag : public TMC2209Stepper {
@@ -197,7 +157,7 @@ static float milliAmpForIrun(uint8_t irun) {
 }
 
 static uint32_t iholdIrunReg(uint8_t irun, uint8_t ihold) {
-  uint32_t v = ((uint32_t)irun << 8) & 0x0001F000u;
+  uint32_t v = ((uint32_t)irun << 8) & 0x00001F00u;
   v |= ((uint32_t)ihold & 0x1Fu);
   v |= ((uint32_t)TMC_IHOLDDELAY << 16) & 0x000F0000u;
   return v;
@@ -206,8 +166,7 @@ static uint32_t iholdIrunReg(uint8_t irun, uint8_t ihold) {
 void configureOne(TMC2209Diag& d, bool& msOkOut) {
   d.begin();
   const uint8_t ifBefore = (uint8_t)d.read(TMC_REG_IFCNT);
-  uint32_t gconf = GCONF_PDN_DISABLE | GCONF_MSTEP_REG_SELECT | GCONF_MULTISTEP_FILT
-                 | 0x01u;
+  uint32_t gconf = GCONF_PDN_DISABLE | GCONF_MSTEP_REG_SELECT | GCONF_MULTISTEP_FILT;
   if (s_spread) gconf |= GCONF_EN_SPREADCYCLE;
   tmcWriteChecked(d, TMC_REG_GCONF, gconf, GCONF_MASK, "GCONF");
 
@@ -334,19 +293,25 @@ static float motorAccelStepsS2() {
 
 static void motorUpdateSpeedsLocked() {
   FIXED_DRIVE_SPEED = configStepsPerS();
-  stepperL.setMaxSpeed(FIXED_DRIVE_SPEED);
-  stepperR.setMaxSpeed(FIXED_DRIVE_SPEED);
   s_rampOn = (config.rampMs > 0);
   s_accel = motorAccelStepsS2();
-  stepperL.setAcceleration(s_accel);
-  stepperR.setAcceleration(s_accel);
-  if (s_curL != 0.0f) stepperL.setSpeed(s_curL);
-  if (s_curR != 0.0f) stepperR.setSpeed(s_curR);
-  const float wanted = config.driveSpeedMM * configStepsPerMM();
-  Serial.printf("[MOTOR] Tempo: %.0f mm/s -> %.0f Schritte/s (%u Schritte/Kreis, %u Microsteps)%s\n",
+  const uint32_t hz = clampSpeedHz(FIXED_DRIVE_SPEED);
+  const uint32_t acc = effectiveAccel(true);
+  if (stepperL) {
+    stepperL->setSpeedInHz(hz);
+    stepperL->setAcceleration(acc);
+    if (stepperL->isRunning()) stepperL->applySpeedAcceleration();
+    clearSpeedCache(0);
+  }
+  if (stepperR) {
+    stepperR->setSpeedInHz(hz);
+    stepperR->setAcceleration(acc);
+    if (stepperR->isRunning()) stepperR->applySpeedAcceleration();
+    clearSpeedCache(1);
+  }
+  Serial.printf("[MOTOR] Tempo: %.0f mm/s -> %.0f Schritte/s (%u Schritte/Kreis, %u Microsteps, HW-RMT/MCPWM)\n",
                 (double)config.driveSpeedMM, (double)FIXED_DRIVE_SPEED,
-                (unsigned)(MOTOR_FULL_STEPS_PER_REV * s_microsteps), s_microsteps,
-                wanted > MAX_DRIVE_STEPS_S ? " - am 50us-Puls-Task begrenzt" : "");
+                (unsigned)(MOTOR_FULL_STEPS_PER_REV * s_microsteps), s_microsteps);
   if (s_rampOn) {
     Serial.printf("[MOTOR] Anfahren: %u ms (0 -> %.0f Schritte/s = %.0f Schritte/s^2)\n",
                   (unsigned)config.rampMs, (double)FIXED_DRIVE_SPEED, (double)s_accel);
@@ -369,44 +334,40 @@ void motorUpdateSpeeds() {
 bool motorRampActive() { return s_rampOn; }
 
 void motorRampSpeeds(float& outL, float& outR) {
-  outL = s_curL;
-  outR = s_curR;
-  if (!motorMutex) return;
-  takeMotorMutex();
-  outL = s_curL;
-  outR = s_curR;
-  xSemaphoreGive(motorMutex);
+  outL = currentSpeedSigned(stepperL);
+  outR = currentSpeedSigned(stepperR);
 }
 
 void motorStepPositions(long& outL, long& outR) {
-  outL = 0;
-  outR = 0;
-  if (!motorMutex) return;
-  takeMotorMutex();
-  outL = stepperL.currentPosition();
-  outR = stepperR.currentPosition();
-  xSemaphoreGive(motorMutex);
+  outL = stepperL ? (long)stepperL->getCurrentPosition() : 0L;
+  outR = stepperR ? (long)stepperR->getCurrentPosition() : 0L;
 }
 
 void initSteppers() {
   s_microsteps = config.tmcMicrosteps;
   s_spread = config.tmcSpread;
-  motorUpdateSpeeds();
-  stepperL.setMaxSpeed(FIXED_DRIVE_SPEED);
-  stepperR.setMaxSpeed(FIXED_DRIVE_SPEED);
-  stepperL.setSpeed(0.0f);
-  stepperR.setSpeed(0.0f);
+
   pinMode(PIN_EN, OUTPUT);
   digitalWrite(PIN_EN, HIGH);
   s_enabled = false;
-  pinMode(PIN_STEP_L, OUTPUT);
-  pinMode(PIN_STEP_R, OUTPUT);
   pinMode(PIN_DIR_L, OUTPUT);
   pinMode(PIN_DIR_R, OUTPUT);
-  digitalWrite(PIN_STEP_L, LOW);
-  digitalWrite(PIN_STEP_R, LOW);
   digitalWrite(PIN_DIR_L, LOW);
   digitalWrite(PIN_DIR_R, LOW);
+
+  engine.init();
+  stepperL = engine.stepperConnectToPin(PIN_STEP_L);
+  stepperR = engine.stepperConnectToPin(PIN_STEP_R);
+  if (!stepperL || !stepperR) {
+    Serial.println("[MOTOR] FATAL: FastAccelStepper konnte STEP-Pins nicht verbinden");
+    return;
+  }
+  stepperL->setDirectionPin(PIN_DIR_L);
+  stepperR->setDirectionPin(PIN_DIR_R);
+  stepperL->setAutoEnable(false);
+  stepperR->setAutoEnable(false);
+
+  motorUpdateSpeeds();
 
   Serial1.begin(TMC_BAUD, SERIAL_8N1, TMC_UART_RX, TMC_UART_TX);
   delay(50);
@@ -426,34 +387,6 @@ void initSteppers() {
     Serial.println("[MOTOR] FATAL: Mutex konnte nicht angelegt werden");
     return;
   }
-
-  bool taskOk = (xTaskCreatePinnedToCore(
-        motorTaskLoop, "MotorTask",
-        4096, NULL,
-        5,
-        &motorTaskHandle,
-        0
-      ) == pdPASS);
-  if (!taskOk) {
-    Serial.println("[MOTOR] FATAL: Motor-Task konnte nicht erstellt werden");
-    return;
-  }
-
-  const esp_timer_create_args_t timerArgs = {
-    .callback            = &pulseTimerCb,
-    .arg                 = nullptr,
-    .dispatch_method     = ESP_TIMER_TASK,
-    .name                = "motorPulse",
-    .skip_unhandled_events = true
-  };
-  if (esp_timer_create(&timerArgs, &pulseTimer) != ESP_OK) {
-    Serial.println("[MOTOR] FATAL: Puls-Timer konnte nicht erstellt werden - Motor bleibt still");
-    return;
-  }
-  if (esp_timer_start_periodic(pulseTimer, MOTOR_TICK_US) != ESP_OK) {
-    Serial.println("[MOTOR] FATAL: Puls-Timer startete nicht - Motor bleibt still");
-    return;
-  }
   motorReady = true;
 }
 
@@ -471,18 +404,24 @@ void startupSpin() {
   Serial.printf("[MOTOR] Anlaufdrehung: %u Schritte/s fuer %u ms\n",
                 (unsigned)config.spinSpeed, (unsigned)config.spinMs);
   if (xSemaphoreTake(motorMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
-    stepperL.setMaxSpeed((float)config.spinSpeed);
-    stepperR.setMaxSpeed((float)config.spinSpeed);
-    stepperL.setSpeed((float)spinL);
-    stepperR.setSpeed((float)spinR);
+    stepperL->setSpeedInHz(clampSpeedHz((float)config.spinSpeed));
+    stepperR->setSpeedInHz(clampSpeedHz((float)config.spinSpeed));
+    stepperL->setAcceleration(INSTANT_ACCEL_STEPS_S2);
+    stepperR->setAcceleration(INSTANT_ACCEL_STEPS_S2);
+    if (spinL >= 0) stepperL->runForward(); else stepperL->runBackward();
+    if (spinR >= 0) stepperR->runForward(); else stepperR->runBackward();
     xSemaphoreGive(motorMutex);
   }
   vTaskDelay(pdMS_TO_TICKS(config.spinMs));
   if (xSemaphoreTake(motorMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
     stepperHalt(stepperL);
     stepperHalt(stepperR);
-    stepperL.setMaxSpeed(FIXED_DRIVE_SPEED);
-    stepperR.setMaxSpeed(FIXED_DRIVE_SPEED);
+    const uint32_t hz = clampSpeedHz(FIXED_DRIVE_SPEED);
+    const uint32_t acc = effectiveAccel(true);
+    stepperL->setSpeedInHz(hz);
+    stepperR->setSpeedInHz(hz);
+    stepperL->setAcceleration(acc);
+    stepperR->setAcceleration(acc);
     xSemaphoreGive(motorMutex);
   }
 }
@@ -495,46 +434,45 @@ static void takeMotorMutex() {
 
 static void setMotorSpeedLocked(int motorIdx, float speed, bool useRamp) {
   if (s_emergency) return;
+  FastAccelStepper* s = (motorIdx == 0) ? stepperL : stepperR;
+  if (!s) return;
   if (speed == 0.0f) {
     if (useRamp && s_rampOn && !(motorIdx == 0 ? posActiveL : posActiveR)) {
-      volatile float& cur = (motorIdx == 0) ? s_curL : s_curR;
-      volatile float& tgt = (motorIdx == 0) ? s_tgtL : s_tgtR;
-      if (cur != 0.0f || tgt != 0.0f) {
+      if (s->isRunning() && s_cmdDir[motorIdx] != 0) {
         s_lastMotionMs = millis();
-        tgt = 0.0f;
+        s->setAcceleration(effectiveAccel(true));
+        s->stopMove();
       }
+      clearSpeedCache(motorIdx);
       return;
     }
-    if (motorIdx == 0) {
-      posActiveL = false; remainingL = 0; s_curL = 0.0f; s_tgtL = 0.0f;
-      stepperHalt(stepperL);
-    } else {
-      posActiveR = false; remainingR = 0; s_curR = 0.0f; s_tgtR = 0.0f;
-      stepperHalt(stepperR);
-    }
+    if (motorIdx == 0) posActiveL = false;
+    else               posActiveR = false;
+    clearSpeedCache(motorIdx);
+    stepperHalt(s);
     return;
   }
-  {
-    if (!s_enabled) return;
-    s_lastMotionMs = millis();
-    const int sign = (motorIdx == 0) ? config.leftSign : config.rightSign;
-    const float actual = (speed > 0.0f ? FIXED_DRIVE_SPEED : -FIXED_DRIVE_SPEED) * static_cast<float>(sign);
-    AccelStepper& s = (motorIdx == 0) ? stepperL : stepperR;
-    volatile float& cur = (motorIdx == 0) ? s_curL : s_curR;
-    volatile float& tgt = (motorIdx == 0) ? s_tgtL : s_tgtR;
-    if (motorIdx == 0) { posActiveL = false; remainingL = 0; }
-    else               { posActiveR = false; remainingR = 0; }
-    const bool fromStandstill = (cur == 0.0f && tgt == 0.0f);
-    stepperHalt(s);
-    tgt = actual;
-    if (useRamp && s_rampOn) {
-      s.setSpeed(cur);
-    } else {
-      cur = actual;
-      s.setSpeed(actual);
-    }
-    if (fromStandstill) s_diagArmed = true;
+  if (!s_enabled) return;
+  s_lastMotionMs = millis();
+  const int sign = (motorIdx == 0) ? config.leftSign : config.rightSign;
+  const float actual = (speed > 0.0f ? FIXED_DRIVE_SPEED : -FIXED_DRIVE_SPEED) * static_cast<float>(sign);
+  if (motorIdx == 0) posActiveL = false;
+  else               posActiveR = false;
+  const int8_t   dir = (actual > 0.0f) ? 1 : -1;
+  const uint32_t hz  = clampSpeedHz(actual);
+  const uint32_t acc = effectiveAccel(useRamp);
+  if (s->isRunning() && s_cmdDir[motorIdx] == dir && s_cmdHz[motorIdx] == hz && s_cmdAccel[motorIdx] == acc) {
+    return;
   }
+  const bool fromStandstill = !s->isRunning();
+  s->setSpeedInHz(hz);
+  s->setAcceleration(acc);
+  if (dir > 0) s->runForward();
+  else         s->runBackward();
+  s_cmdDir[motorIdx]   = dir;
+  s_cmdHz[motorIdx]    = hz;
+  s_cmdAccel[motorIdx] = acc;
+  if (fromStandstill) s_diagArmed = true;
 }
 
 void setMotorSpeed(int motorIdx, float speed, bool useRamp) {
@@ -562,7 +500,7 @@ static int16_t mscntSigned(uint16_t raw) {
 bool motorSyncMicrosteps() {
   if (!motorReady || !s_enabled) return false;
   if (motorStillRunning()) return false;
-  if (fabsf(s_curL) > 0.0f || fabsf(s_curR) > 0.0f) return false;
+  if ((stepperL && stepperL->isRunning()) || (stepperR && stepperR->isRunning())) return false;
 
   const int16_t mL = mscntSigned((uint16_t)(tmcL.read(TMC_REG_MSCNT) & 0x03FFu));
   const int16_t mR = mscntSigned((uint16_t)(tmcR.read(TMC_REG_MSCNT) & 0x03FFu));
@@ -655,7 +593,7 @@ static int alignSnapSide(int motorIdx) {
 bool motorAlignRequest() {
   if (!motorReady) return false;
   if (motorStillRunning()) return false;
-  if (fabsf(s_curL) > 0.0f || fabsf(s_curR) > 0.0f) return false;
+  if ((stepperL && stepperL->isRunning()) || (stepperR && stepperR->isRunning())) return false;
   if (s_emergency) return false;
   motorWakeDrivers();
   if (!s_enabled) return false;
@@ -677,10 +615,10 @@ bool motorAlignRequest() {
 }
 
 void stopMotors() {
-     if (!motorReady) return;
+  if (!motorReady) return;
   takeMotorMutex();
-  posActiveL = false; remainingL = 0; s_curL = 0.0f; s_tgtL = 0.0f; stepperHalt(stepperL);
-  posActiveR = false; remainingR = 0; s_curR = 0.0f; s_tgtR = 0.0f; stepperHalt(stepperR);
+  posActiveL = false; clearSpeedCache(0); stepperHalt(stepperL);
+  posActiveR = false; clearSpeedCache(1); stepperHalt(stepperR);
   xSemaphoreGive(motorMutex);
 }
 
@@ -688,12 +626,10 @@ void stopMotors() {
 void motorEmergencyStop() {
   s_emergency = true;
   if (!motorReady) return;
+  clearSpeedCache(0); clearSpeedCache(1);
   stepperHalt(stepperL);
   stepperHalt(stepperR);
-  s_tgtL = 0.0f; s_tgtR = 0.0f;
-  s_curL = 0.0f; s_curR = 0.0f;
   posActiveL = false; posActiveR = false;
-  remainingL = 0; remainingR = 0;
 }
 
 void motorReleaseEmergency() {
@@ -726,33 +662,29 @@ void prepPositionMoves(long stepsL, long stepsR) {
 
 static void prepPositionMoveLocked(int motorIdx, long physicalSteps) {
   if (s_emergency) return;
-  {
-    AccelStepper& s = (motorIdx == 0) ? stepperL : stepperR;
-    volatile float& cur = (motorIdx == 0) ? s_curL : s_curR;
-    volatile float& tgt = (motorIdx == 0) ? s_tgtL : s_tgtR;
-    cur = 0.0f; tgt = 0.0f;
-    if (physicalSteps == 0) {
-      if (motorIdx == 0) { posActiveL = false; remainingL = 0; stepperHalt(s); }
-      else               { posActiveR = false; remainingR = 0; stepperHalt(s); }
-    } else {
-      if (!s_enabled) return;
-      s_lastMotionMs = millis();
-      stepperHalt(s);
-      s.setMaxSpeed(FIXED_DRIVE_SPEED);
-      if (motorIdx == 0) { posActiveL = true;  remainingL = labs(physicalSteps); }
-      else               { posActiveR = true;  remainingR = labs(physicalSteps); }
-      if (s_rampOn) {
-        s.setAcceleration(motorAccelStepsS2());
-        s.move(physicalSteps);
-      } else {
-        s.setSpeed(physicalSteps >= 0 ? FIXED_DRIVE_SPEED : -FIXED_DRIVE_SPEED);
-      }
-    }
+  FastAccelStepper* s = (motorIdx == 0) ? stepperL : stepperR;
+  if (!s) return;
+  clearSpeedCache(motorIdx);
+  if (physicalSteps == 0) {
+    if (motorIdx == 0) posActiveL = false;
+    else               posActiveR = false;
+    stepperHalt(s);
+  } else {
+    if (!s_enabled) return;
+    s_lastMotionMs = millis();
+    stepperHalt(s);
+    s->setSpeedInHz(clampSpeedHz(FIXED_DRIVE_SPEED));
+    s->setAcceleration(effectiveAccel(s_rampOn));
+    if (motorIdx == 0) posActiveL = true;
+    else               posActiveR = true;
+    s->move(physicalSteps);
   }
 }
 
 bool motorStillRunning() {
-  return (posActiveL && remainingL != 0) || (posActiveR && remainingR != 0);
+  if (posActiveL && stepperL && !stepperL->isRunning()) posActiveL = false;
+  if (posActiveR && stepperR && !stepperR->isRunning()) posActiveR = false;
+  return posActiveL || posActiveR;
 }
 
 
@@ -784,16 +716,16 @@ void motorDiagTick() {
   if (s_diagStep == 0) {
     if (!s_diagArmed) return;
     s_diagArmed = false;
-    if (posActiveL || posActiveR) return;
-    const float rate = fabsf(s_curL);
+    if (motorStillRunning()) return;
+    const float rate = fabsf(currentSpeedSigned(stepperL));
     if (rate < MOT_DIAG_MIN_STEPS_S || rate > MOT_DIAG_MAX_STEPS_S) return;
     if (!motorDiagRequest()) return;
     s_diagAuto   = true;
     s_diagWindow = true;
   } else if (s_diagAuto) {
-    const float rate = fabsf(s_curL);
+    const float rate = fabsf(currentSpeedSigned(stepperL));
     if (rate < MOT_DIAG_MIN_STEPS_S || rate > MOT_DIAG_MAX_STEPS_S ||
-        posActiveL || posActiveR) {
+        motorStillRunning()) {
       s_diagStep = 0;
       Serial.printf("[MOT-DIAG] abgebrochen: Tempo %.0f Schritte/s (Fenster %.0f..%.0f)\n",
                     (double)rate, (double)MOT_DIAG_MIN_STEPS_S, (double)MOT_DIAG_MAX_STEPS_S);
@@ -818,7 +750,7 @@ void motorDiagTick() {
   }
   if (++s_diagStep > 16) { s_diagStep = 0; motorDiagReport(); }
 
-  if (s_diagStep == 0 && !posActiveL && !posActiveR && fabsf(s_curL) > 100.0f) {
+  if (s_diagStep == 0 && !motorStillRunning() && fabsf(currentSpeedSigned(stepperL)) > 100.0f) {
     const uint32_t now = millis();
     if (now - s_steadyLastMs >= 2000UL) {
       s_steadyLastMs = now;
@@ -842,7 +774,7 @@ bool motorDiagSteadySpeed(bool verbose) {
   const float aL = vL < 0 ? -(float)vL : (float)vL;
   const float aR = vR < 0 ? -(float)vR : (float)vR;
   const float mx = aL > aR ? aL : aR;
-  const int diffPct = (mx > 0.0f) ? (int)((aL - (aL < aR ? aL : aR)) * 100.0f / mx) : 0;
+  const int diffPct = (mx > 0.0f) ? (int)(fabsf(aL - aR) * 100.0f / mx) : 0;
 
   if (!verbose) {
     Serial.printf("[DRV] unterwegs: vL=%ld vR=%ld uSchritt/s  Diff %d %%  MSCNT %u/%u  belegt %ld\n",
@@ -917,7 +849,8 @@ void motorDiagReport() {
     const int32_t ax = s_meas.vactual[0] < 0 ? -s_meas.vactual[0] : s_meas.vactual[0];
     const int32_t ay = s_meas.vactual[1] < 0 ? -s_meas.vactual[1] : s_meas.vactual[1];
     const int32_t mx = ax > ay ? ax : ay;
-    if (mx > 0 && (uint32_t)(ax - (ax > ay ? ay : ax)) * 100u / (uint32_t)mx > DIAG_VACTUAL_DIFF_PCT)
+    const int32_t d  = (ax > ay) ? (ax - ay) : (ay - ax);
+    if (mx > 0 && (uint32_t)d * 100u / (uint32_t)mx > DIAG_VACTUAL_DIFF_PCT)
       fl |= DIAG_VACTUAL_DIFF;
   }
   const long a0 = s_mscntAcc[0] < 0 ? -s_mscntAcc[0] : s_mscntAcc[0];
@@ -1105,8 +1038,9 @@ void tmcAutoStandbyTick() {
   if (millis() - s_lastMotionMs < TMC_STANDBY_MS) return;
   bool idle = false;
   if (xSemaphoreTake(motorMutex, pdMS_TO_TICKS(5)) == pdTRUE) {
-    idle = !posActiveL && !posActiveR &&
-           stepperL.speed() == 0.0f && stepperR.speed() == 0.0f;
+    idle = !motorStillRunning() &&
+           (!stepperL || !stepperL->isRunning()) &&
+           (!stepperR || !stepperR->isRunning());
     xSemaphoreGive(motorMutex);
   }
   if (idle) {
@@ -1145,15 +1079,14 @@ bool tmcSetMicrosteps(uint16_t ms) {
 }
 
 void tmcSetSpreadCycle(bool spread) {
-  if (motorStillRunning() || fabsf(s_curL) > 0.0f || fabsf(s_curR) > 0.0f) {
+  if (motorStillRunning() || (stepperL && stepperL->isRunning()) || (stepperR && stepperR->isRunning())) {
     Serial.println("[TMC] Moduswechsel abgelehnt - Roboter faehrt. Erst anhalten, dann wechseln.");
     sendStatus("TMC:BUSY");
     return;
   }
   s_spread = spread;
   tmcEnable();
-  uint32_t gconf = GCONF_PDN_DISABLE | GCONF_MSTEP_REG_SELECT | GCONF_MULTISTEP_FILT
-                 | 0x01u;
+  uint32_t gconf = GCONF_PDN_DISABLE | GCONF_MSTEP_REG_SELECT | GCONF_MULTISTEP_FILT;
   if (s_spread) gconf |= GCONF_EN_SPREADCYCLE;
   tmcWriteChecked(tmcL, TMC_REG_GCONF, gconf, GCONF_MASK, "GCONF");
   tmcWriteChecked(tmcR, TMC_REG_GCONF, gconf, GCONF_MASK, "GCONF");

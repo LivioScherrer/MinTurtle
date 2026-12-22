@@ -61,9 +61,9 @@ static volatile uint8_t progPathLen = 0;
 static uint32_t colMatchStart = 0;
 static int8_t   colMatchIdx   = -1;
 
-constexpr uint16_t EDGE_RAW_C_MAX   = 300;
-constexpr uint16_t EDGE_RAW_C_RELEASE = 400;
-constexpr uint8_t  EDGE_CONFIRM_N   = 2;
+constexpr uint16_t EDGE_RAW_C_MAX   = 200;
+constexpr uint16_t EDGE_RAW_C_RELEASE = 300;
+constexpr uint8_t  EDGE_CONFIRM_N   = 3;
 
 static volatile uint8_t s_edgeCount = 0;
 static volatile bool    s_edgeGuardOn = false;

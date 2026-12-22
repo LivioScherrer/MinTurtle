@@ -80,8 +80,8 @@ constexpr uint32_t DRVST_OLA       = 1u << 6;
 constexpr uint32_t DRVST_OLB       = 1u << 7;
 constexpr uint32_t DRVST_STEALTH   = 1u << 30;
 constexpr uint32_t DRVST_STST      = 1u << 31;
-constexpr uint32_t DRVST_CS_ACTUAL_SHIFT = 19;
-constexpr uint32_t DRVST_CS_ACTUAL_MASK  = 0xFFu;
+constexpr uint32_t DRVST_CS_ACTUAL_SHIFT = 16;
+constexpr uint32_t DRVST_CS_ACTUAL_MASK  = 0x1Fu;
 
 constexpr float   TMC_SPREADCYCLE_AB_MM_S = 60.0f;
 

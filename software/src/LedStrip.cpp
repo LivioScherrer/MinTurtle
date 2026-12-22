@@ -32,7 +32,8 @@ static uint8_t  s_p2        = 0;
 static uint32_t s_setAt     = 0;
 static uint32_t s_frameAt   = 0;
 static uint32_t s_holdUntil = 0;
-static bool     s_offShown  = true;
+static bool     s_offShown   = true;
+static bool     s_solidShown = false;
 
 static const uint32_t LED_FRAME_MS    = 40;
 static const uint32_t ALERT_MS        = 3000;
@@ -118,6 +119,7 @@ static void setPattern(uint8_t p, uint32_t color, uint8_t p1, uint8_t p2) {
   s_setAt   = now;
   s_frameAt = 0;
   s_offShown = false;
+  s_solidShown = false;
 }
 
 static void startOverride(uint8_t p, uint32_t color, uint32_t holdMs) {
@@ -254,7 +256,9 @@ void ledStripTick() {
       return;
 
     case PAT_SOLID:
+      if (s_solidShown) return;
       fillAll(s_color);
+      s_solidShown = true;
       break;
 
     case PAT_BLINK:

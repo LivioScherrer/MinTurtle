@@ -680,7 +680,7 @@ void distTick() {
   }
   int16_t mm = distMeasureMM();
   unsigned long now = millis();
-  if (now - s_lastNotify >= DIST_NOTIFY_MS) {
+  if (anyClientConnected() && now - s_lastNotify >= DIST_NOTIFY_MS) {
     s_lastNotify = now;
     char msg[24];
     if (mm >= 0) snprintf(msg, sizeof(msg), "DIST:%d", mm);
