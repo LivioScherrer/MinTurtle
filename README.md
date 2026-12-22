@@ -1,6 +1,6 @@
 # MinTurtle
 
-Kompakter Lernroboter auf Basis eines Seeed Studio XIAO ESP32-S3, entstanden im Rahmen einer Maturaarbeit. Zwei NEMA-8-Schrittmotoren mit TMC2209-Treibern sorgen für reproduzierbare Fahrwege und Drehungen auf engem Raum.
+Kompakter Lernroboter auf Basis eines Seeed Studio XIAO ESP32-S3. Zwei NEMA-8-Schrittmotoren mit TMC2209-Treibern sorgen für reproduzierbare Fahrwege und Drehungen auf engem Raum.
 
 ![MinTurtle V3 Hauptplatine in 3D](hardware/docs/pcb-3d.png)
 
