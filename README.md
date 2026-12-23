@@ -6,7 +6,7 @@ Kompakter Lernroboter auf Basis eines Seeed Studio XIAO ESP32-S3. Zwei NEMA-8-Sc
 
 ## Hardware (Version 3)
 
-Die Hauptplatine misst 41,2 × 49,9 mm (2-Lagen-FR-4, 1,6 mm) und ist in KiCad 9 erstellt. Alle SMD-Bauteile sitzen auf der Oberseite für einseitige Bestückung; der XIAO ESP32-S3, der Schiebeschalter sowie der Akku- und Servo-Anschluss werden durchgesteckt bestückt.
+Die Hauptplatine misst 41,2 × 49,9 mm (4-Lagen-FR-4, 1,6 mm) und ist in KiCad 9 erstellt. Alle SMD-Bauteile sitzen auf der Oberseite für einseitige Bestückung; der XIAO ESP32-S3, der Schiebeschalter sowie der Akku- und Servo-Anschluss werden durchgesteckt bestückt.
 
 ![MinTurtle V3 Hauptplatine in 3D mit XIAO ESP32-S3](hardware/docs/pcb-3d.png)
 
@@ -15,7 +15,7 @@ Die Hauptplatine misst 41,2 × 49,9 mm (2-Lagen-FR-4, 1,6 mm) und ist in KiCad 9
 | Mikrocontroller | Seeed Studio XIAO ESP32-S3 (gesteckt über Buchsenleisten) |
 | Antrieb | 2× TMC2209-LA (UART auf GPIO 43/44, 560 mΩ Sense-Widerstände, 200 mA RMS) |
 | Stromversorgung | 2S-Li-Ion-Akku, 3 A PTC (`F1`), AO3401A Verpolschutz (`Q1`), SMBJ10A TVS (`D2`) |
-| 5-V-Regler | TPS563200 Buck-Wandler (650 kHz, 3,3 µH, 3× 22 µF MLCC + 2× 330 µF Elko) |
+| 5-V-Regler | TPS563200 Buck-Wandler (650 kHz, 3,3 µH, 3× 22 µF MLCC + 2× 330 µF Elko; zusätzlich 2× 330 µF an `VM`) |
 | Sensor-Bus | 3× JST-SH 1 mm (`I2C1` bis `I2C3`), Qwiic / STEMMA QT / PiicoDev-Belegung (3,3 V, 4,7 kΩ Pull-ups) |
 | Erweiterungen | 3-Pin JST-SH für WS2812B-LEDs (`LED1`, GPIO 8) und 3-Pin-Stiftleiste für SG90-Servo (`Servo1`, GPIO 9) |
 
