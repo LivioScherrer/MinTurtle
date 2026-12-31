@@ -79,9 +79,11 @@ static void serialPoll() {
     char c = (char)Serial.read();
     if (c == '\n' || c == '\r') {
       if (len > 0) {
+        char cmdCopy[256];
         buf[len] = '\0';
-        handleCommand(buf);
+        memcpy(cmdCopy, buf, len + 1);
         len = 0;
+        handleCommand(cmdCopy);
       }
     } else if (len < sizeof(buf) - 1) {
       buf[len++] = c;

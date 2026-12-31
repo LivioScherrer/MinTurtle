@@ -408,8 +408,8 @@ void startupSpin() {
     stepperR->setSpeedInHz(clampSpeedHz((float)config.spinSpeed));
     stepperL->setAcceleration(INSTANT_ACCEL_STEPS_S2);
     stepperR->setAcceleration(INSTANT_ACCEL_STEPS_S2);
-    if (spinL >= 0) stepperL->runForward(); else stepperL->runBackward();
-    if (spinR >= 0) stepperR->runForward(); else stepperR->runBackward();
+    stepperL->move(spinL >= 0 ? 100000000L : -100000000L);
+    stepperR->move(spinR >= 0 ? 100000000L : -100000000L);
     xSemaphoreGive(motorMutex);
   }
   vTaskDelay(pdMS_TO_TICKS(config.spinMs));
@@ -467,8 +467,7 @@ static void setMotorSpeedLocked(int motorIdx, float speed, bool useRamp) {
   const bool fromStandstill = !s->isRunning();
   s->setSpeedInHz(hz);
   s->setAcceleration(acc);
-  if (dir > 0) s->runForward();
-  else         s->runBackward();
+  s->move(dir > 0 ? 100000000L : -100000000L);
   s_cmdDir[motorIdx]   = dir;
   s_cmdHz[motorIdx]    = hz;
   s_cmdAccel[motorIdx] = acc;

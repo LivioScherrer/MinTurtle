@@ -61,8 +61,8 @@ static volatile uint8_t progPathLen = 0;
 static uint32_t colMatchStart = 0;
 static int8_t   colMatchIdx   = -1;
 
-constexpr uint16_t EDGE_RAW_C_MAX   = 200;
-constexpr uint16_t EDGE_RAW_C_RELEASE = 300;
+constexpr uint16_t EDGE_RAW_C_MAX   = 135;
+constexpr uint16_t EDGE_RAW_C_RELEASE = 175;
 constexpr uint8_t  EDGE_CONFIRM_N   = 3;
 
 static volatile uint8_t s_edgeCount = 0;
@@ -84,7 +84,7 @@ void edgeGuardSet(bool on) {
 
 uint16_t edgeGuardMaxNow() {
   if (config.floorCalibrated && config.floorC > 0) {
-    uint16_t dyn = config.floorC / 2;
+    uint16_t dyn = config.floorC / 3;
     if (dyn > EDGE_RAW_C_MAX) dyn = EDGE_RAW_C_MAX;
     if (dyn < 40) dyn = 40;
     return dyn;
@@ -93,7 +93,7 @@ uint16_t edgeGuardMaxNow() {
 }
 uint16_t edgeGuardReleaseNow() {
   if (config.floorCalibrated && config.floorC > 0) {
-    uint16_t dyn = (uint16_t)(((uint32_t)config.floorC * 2) / 3);
+    uint16_t dyn = config.floorC / 2;
     if (dyn > EDGE_RAW_C_RELEASE) dyn = EDGE_RAW_C_RELEASE;
     const uint16_t mx = edgeGuardMaxNow();
     if (dyn <= mx) dyn = (uint16_t)(mx + 20);
@@ -280,6 +280,7 @@ static bool progDriveUntil(int8_t slot, int16_t targetMM, int32_t maxMM) {
   setMotorSpeeds(FIXED_DRIVE_SPEED, FIXED_DRIVE_SPEED, true);
   for (;;) {
     if (!gameAllowsMotorRun()) break;
+    if (motorEmergencyActive()) { reason = "Tischkante/Not-Halt"; break; }
     const uint32_t now = millis();
     uint32_t dt = now - lastMs;
     lastMs = now;

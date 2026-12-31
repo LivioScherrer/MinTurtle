@@ -39,7 +39,7 @@ constexpr uint8_t PROG_SLOT_OFF       = 6;
 
 constexpr uint32_t PROG_DRIVE_UNTIL_MAX_MS = 20000UL;
 constexpr int32_t  PROG_DRIVE_UNTIL_MAX_MM = 1500;
-constexpr uint32_t PROG_DRIVE_UNTIL_HOLD_MS = 60;
+constexpr uint32_t PROG_DRIVE_UNTIL_HOLD_MS = 0;
 
 struct ProgStep {
   uint8_t op;

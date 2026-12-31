@@ -34,7 +34,7 @@ constexpr float   QUIZ_TURN_DEG = 90.0f;
 constexpr float   TURN_DEG_DEFAULT = 90.0f;
 constexpr float FORWARD_MM_MIN = 5.0f,  FORWARD_MM_MAX = 150.0f;
 constexpr float TURN_DEG_MIN   = 10.0f,  TURN_DEG_MAX   = 360.0f;
-constexpr float SPEED_MM_S_MIN = 20.0f,  SPEED_MM_S_MAX = 200.0f;
+constexpr float SPEED_MM_S_MIN = 20.0f,  SPEED_MM_S_MAX = 500.0f;
 
 constexpr uint16_t RAMP_MS_MIN = 0, RAMP_MS_MAX = 2000, RAMP_MS_DEFAULT = 150;
 
@@ -44,7 +44,7 @@ constexpr uint16_t SPIN_MS_MIN = 0, SPIN_MS_MAX = 3000, SPIN_MS_DEFAULT = 0;
 constexpr bool inRange(float x, float lo, float hi) {
   return (x >= lo) && (x <= hi);
 }
-constexpr float MAX_DRIVE_STEPS_S = 20000.0f;
+constexpr float MAX_DRIVE_STEPS_S = 40000.0f;
 
 constexpr uint16_t MICROSTEPS_MAX = 256;
 
