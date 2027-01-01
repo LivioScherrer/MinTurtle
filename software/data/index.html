@@ -8336,44 +8336,44 @@ function updateConnectionUI(isConn, text) {
       const STAGES = [
         {
           stage: 1, label: 'Klasse 1',
-          short: 'Zahlen bis 20, Plus und Minus ohne Übertrag, erste Malaufgaben, Uhr und Geld.',
+          short: 'LP21 Zyklus 1: Zahlen bis 20, Plus & Minus, Vergleichen, volle/halbe Stunden und Franken.',
           target: 10, time: 90, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'numberline', 'compare', 'clock', 'money'],
+          topics: ['plus', 'minus', 'numberline', 'compare', 'clock', 'money', 'word'],
           choiceMode: true
         },
         {
           stage: 2, label: 'Klasse 2',
-          short: 'Zahlen bis 100, Plus/Minus mit Übertrag, Einmaleins 2 4 5 10, erste Sachaufgaben.',
+          short: 'LP21 Zyklus 1: Zahlen bis 100, Plus/Minus mit Übergang, Kern-Einmaleins (2, 4, 5, 10), Viertelstunden.',
           target: 10, time: 90, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'divide', 'numberline', 'clock', 'money', 'word'],
+          topics: ['plus', 'minus', 'times', 'divide', 'numberline', 'compare', 'clock', 'money', 'word'],
           choiceMode: false
         },
         {
           stage: 3, label: 'Klasse 3',
-          short: 'Zahlen bis 1000, ganzes Einmaleins, Division mit Rest, erste Brüche, kg/l/m.',
+          short: 'LP21 Zyklus 2: Tausenderraum (bis 1000), ganzes Einmaleins, Teilen mit Rest, m/kg/l, Rückgeld.',
           target: 12, time: 60, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'divide', 'fractions', 'clock', 'money', 'units', 'word'],
+          topics: ['plus', 'minus', 'times', 'divide', 'numberline', 'compare', 'clock', 'money', 'units', 'word'],
           choiceMode: false
         },
         {
           stage: 4, label: 'Klasse 4',
-          short: 'Division ohne Rest, Punkt vor Strich, Klammern, negative Zahlen, Dezimalzahlen.',
+          short: 'LP21 Zyklus 2: Grosse Zahlen, Zehner-Einmaleins, Runden, 24h-Uhr, einfache Bruchteile, Sachaufgaben.',
           target: 12, time: 60, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'divide', 'word', 'fractions', 'numberline', 'compare', 'money'],
+          topics: ['plus', 'minus', 'times', 'divide', 'numberline', 'compare', 'clock', 'money', 'units', 'fractions', 'word'],
           choiceMode: false
         },
         {
           stage: 5, label: 'Klasse 5',
-          short: 'Dezimalzahlen, negative Zahlen, Brüche, Maßeinheiten, Teilbarkeit, Prozent.',
+          short: 'LP21 Zyklus 2: Dezimalzahlen, Brüche addieren, Masseinheiten mit Komma, erste Prozente (10–50 %).',
           target: 15, time: 60, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'divide', 'fractions', 'units', 'percent', 'numberline', 'word'],
+          topics: ['plus', 'minus', 'times', 'divide', 'fractions', 'units', 'percent', 'compare', 'numberline', 'clock', 'money', 'word'],
           choiceMode: false
         },
         {
           stage: 6, label: 'Klasse 6',
-          short: 'Bruchrechnung, Dezimalbrüche, Prozent, Anteile, Flächen und Wahrscheinlichkeit.',
+          short: 'LP21 Zyklus 2: Bruchrechnung, Dezimaldivision, Prozent & Rabatt, Fläche/Umfang, Dreisatz.',
           target: 15, time: 45, mmPerPoint: 25,
-          topics: ['plus', 'minus', 'times', 'divide', 'fractions', 'percent', 'compare', 'numberline', 'word'],
+          topics: ['plus', 'minus', 'times', 'divide', 'fractions', 'percent', 'units', 'compare', 'numberline', 'clock', 'money', 'word'],
           choiceMode: false
         }
       ];
@@ -8389,7 +8389,7 @@ function updateConnectionUI(isConn, text) {
         numberline: { name: 'Zahlenstrahl', ico: 'numberline' },
         clock:      { name: 'Uhr', ico: 'clock' },
         money:      { name: 'Geld', ico: 'money' },
-        units:      { name: 'Maße', ico: 'ruler' },
+        units:      { name: 'Masse', ico: 'ruler' },
         fractions:  { name: 'Brüche', ico: 'pie' },
         percent:    { name: 'Prozent', ico: 'percent' },
         word:       { name: 'Sachaufgabe', ico: 'speech' }
@@ -8540,100 +8540,100 @@ function updateConnectionUI(isConn, text) {
       //   opts = Antwortkarten (dann gewinnt multiple choice)
       const GENS = {
         plus: [
-          /* Kl.1 */ () => { const a = R(1, 9); const b = R(1, 10 - a); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Gehe von ' + a + ' genau ' + b + ' Schritte weiter.' }; },
-          /* Kl.2 */ () => { const a = R(5, 19); const b = R(2, Math.max(2, 20 - a)); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Erst auf den nächsten Zehner auffüllen, dann den Rest.' }; },
-          /* Kl.3 */ () => { const a = R(11, 89); const b = R(3, 40); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Zerlege ' + b + ' in Zehner und Einer.' }; },
-          /* Kl.4 */ () => { const a = R(101, 899); const b = R(23, 199); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Einer, dann Zehner, dann Hunderter - jede Spalte einzeln.' }; },
-          /* Kl.5 */ () => { const a = R(1, 45) / 2; const b = R(1, 30) / 2; return { q: decAuto(a) + ' + ' + decAuto(b) + ' = ?', a: Math.round((a + b) * 1000) / 1000, hint: 'Rechne zuerst ohne Komma und setze es danach wieder.' }; },
-          /* Kl.6 */ () => { const a = R(2, 30) / 2; const b = R(1, 20) / 2; const c = R(1, 15) / 2; return { q: decAuto(a) + ' + ' + decAuto(b) + ' + ' + decAuto(c) + ' = ?', a: a + b + c, hint: 'Fasse zwei Zahlen zusammen, dann die dritte dazu.' }; }
+          /* Kl.1 (LP21 ZR 20) */ () => { const a = R(1, 14); const b = R(1, Math.min(9, 20 - a)); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Gehe von ' + a + ' genau ' + b + ' Schritte weiter.' }; },
+          /* Kl.2 (LP21 ZR 100) */ () => { const a = R(12, 79); const b = R(4, Math.min(35, 99 - a)); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Zerlege ' + b + ' in Zehner und Einer.' }; },
+          /* Kl.3 (LP21 ZR 1000) */ () => { const a = R(120, 680); const b = R(35, Math.min(320, 999 - a)); return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Addiere erst die Hunderter, dann Zehner und Einer.' }; },
+          /* Kl.4 (LP21 >1000) */ () => { const a = R(12, 65) * 100 + R(1, 9) * 10; const b = R(4, 28) * 100 + R(1, 9) * 10; return { q: a + ' + ' + b + ' = ?', a: a + b, hint: 'Rechne Tausender, Hunderter und Zehner Schritt für Schritt.' }; },
+          /* Kl.5 (LP21 Dezimal) */ () => { const a = R(12, 95) / 10; const b = R(5, 65) / 10; return { q: decAuto(a) + ' + ' + decAuto(b) + ' = ?', a: Math.round((a + b) * 100) / 100, hint: 'Addiere erst die Ganzen, dann die Zehntel.' }; },
+          /* Kl.6 (LP21 3 Dezimal/Hundertstel) */ () => { const a = R(15, 85) / 10; const b = R(10, 60) / 10; const c = R(5, 45) / 10; return { q: decAuto(a) + ' + ' + decAuto(b) + ' + ' + decAuto(c) + ' = ?', a: Math.round((a + b + c) * 100) / 100, hint: 'Fasse zuerst zwei passende Zahlen zusammen.' }; }
         ],
         minus: [
-          /* Kl.1 */ () => { const a = R(3, 10); const b = R(1, a); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Starte bei ' + a + ' und gehe ' + b + ' Schritte zurück.' }; },
-          /* Kl.2 */ () => { const a = R(11, 20); const b = R(2, a - 1); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Leih dir zuerst einen Zehner aus.' }; },
-          /* Kl.3 */ () => { const a = R(21, 99); const b = R(4, 60); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Zieh erst die Zehner ab, dann die Einer.' }; },
-          /* Kl.4 */ () => { const a = R(2, 20); const b = a + R(1, 15); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Das Ergebnis darf negativ sein - dann liegt es links auf dem Zahlenstrahl.' }; },
-          /* Kl.5 */ () => { const a = R(2, 60) / 2; const b = R(1, 30) / 2; return { q: decAuto(a) + ' − ' + decAuto(b) + ' = ?', a: Math.round((a - b) * 1000) / 1000, hint: 'Gleichnamig machen: alles in Zehntel.' }; },
-          /* Kl.6 */ () => { const a = R(50, 900) / 10; const b = R(10, 300) / 10; return { q: decAuto(a) + ' − ' + decAuto(b) + ' = ?', a: Math.round((a - b) * 1000) / 1000, hint: 'Achte auf die Stelle hinter dem Komma.' }; }
+          /* Kl.1 (LP21 ZR 20, immer >=0) */ () => { const a = R(4, 20); const b = R(1, Math.min(9, a)); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Starte bei ' + a + ' und gehe ' + b + ' Schritte zurück.' }; },
+          /* Kl.2 (LP21 ZR 100, immer >=0) */ () => { const a = R(25, 99); const b = R(4, Math.min(45, a - 1)); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Zieh zuerst die Zehner ab, dann die Einer.' }; },
+          /* Kl.3 (LP21 ZR 1000, immer >=0) */ () => { const a = R(250, 990); const b = R(45, Math.min(450, a - 10)); return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Zieh Hunderter, Zehner und Einer nacheinander ab.' }; },
+          /* Kl.4 (LP21 >1000, immer >=0) */ () => { const a = R(25, 95) * 100 + R(1, 9) * 10; const b = R(5, Math.min(40, Math.floor(a / 100) - 2)) * 100 + R(1, 9) * 10; return { q: a + ' − ' + b + ' = ?', a: a - b, hint: 'Rechne schrittweise: erst Tausender/Hunderter, dann Zehner.' }; },
+          /* Kl.5 (LP21 Dezimal, immer >=0) */ () => { const b = R(5, 45) / 10; const a = Math.round((b + R(6, 55) / 10) * 10) / 10; return { q: decAuto(a) + ' − ' + decAuto(b) + ' = ?', a: Math.round((a - b) * 100) / 100, hint: 'Zieh erst die Ganzen ab, dann die Zehntel.' }; },
+          /* Kl.6 (LP21 Hundertstel, immer >=0) */ () => { const b = R(15, 180) * 5 / 100; const a = Math.round((b + R(20, 240) * 5 / 100) * 100) / 100; return { q: decAuto(a) + ' − ' + decAuto(b) + ' = ?', a: Math.round((a - b) * 100) / 100, hint: 'Achte genau auf Zehntel und Hundertstel hinter dem Komma.' }; }
         ],
         times: [
-          /* Kl.1 */ () => { const t = pick([1, 2, 5, 10]); const a = R(2, 10); return { q: a + ' · ' + t + ' = ?', a: a * t, hint: t === 10 ? 'Null anhängen: ' + a + '0.' : (t === 1 ? 'Mal 1 ändert nichts.' : 'Reihe: ' + timesOf(t) + '.'), opts: numOptions(a * t, 3, Math.max(2, a)) }; },
-          /* Kl.2 */ () => { const t = pick([2, 4, 5, 10]); const a = R(3, 10); return { q: a + ' · ' + t + ' = ?', a: a * t, hint: 'Zähle ab: ' + timesOf(t) + '.' }; },
-          /* Kl.3 */ () => { const a = R(2, 9); const b = R(2, 9); return { q: a + ' · ' + b + ' = ?', a: a * b, hint: 'Reihe ' + b + ': ' + timesOf(a) + '.' }; },
-          /* Kl.4 */ () => { const t = pick([11, 12, 15, 20]); const a = R(3, 9); return { q: t + ' · ' + a + ' = ?', a: t * a, hint: t === 11 ? 'Zweimal die Zahl plus die Zahl selbst.' : 'Teile ' + t + ' in zwei gleiche Teile.' }; },
-          /* Kl.5 */ () => { const t = pick([100, 1000]); const a = R(2, 9); return { q: t + ' · ' + a + ' = ?', a: t * a, hint: t === 100 ? 'Zwei Nullen anhängen: ' + a + '00' : 'Drei Nullen anhängen.' }; },
-          /* Kl.6 */ () => { const a = R(2, 20) / 2; const t = pick([0.5, 0.25, 1.5, 2.5, 10]); return { q: numShort(a).replace('.', ',') + ' · ' + numShort(t).replace('.', ',') + ' = ?', a: Math.round(a * t * 1000) / 1000, hint: 'Zerlege den Faktor, z.B. 0,5 ist die Hälfte.' }; }
+          /* Kl.1 (Verdoppeln bis 20) */ () => { const a = R(1, 10); return { q: 'Das Doppelte von ' + a + ' = ?', a: a * 2, hint: 'Rechne ' + a + ' + ' + a + '.', opts: numOptions(a * 2, 3, 2) }; },
+          /* Kl.2 (LP21 Kern-1x1) */ () => { const t = pick([2, 4, 5, 10]); const a = R(2, 10); return { q: a + ' · ' + t + ' = ?', a: a * t, hint: 'Reihe ' + t + ': ' + timesOf(t) + '.' }; },
+          /* Kl.3 (LP21 ganzes 1x1) */ () => { const a = R(2, 9); const b = R(2, 9); return { q: a + ' · ' + b + ' = ?', a: a * b, hint: 'Reihe ' + b + ': ' + Array.from({ length: Math.min(a, 5) }, (_, i) => (i + 1) * b).join(', ') + ' …' }; },
+          /* Kl.4 (LP21 Zehner-1x1 & 12/15) */ () => { if (rnd() < 0.5) { const a = R(2, 9) * 10; const b = R(2, 9); return { q: a + ' · ' + b + ' = ?', a: a * b, hint: 'Rechne erst ' + (a / 10) + ' · ' + b + ' und hänge eine Null an.' }; } const t = pick([11, 12, 15, 20]); const a = R(3, 9); return { q: t + ' · ' + a + ' = ?', a: t * a, hint: 'Zerlege ' + t + ' in 10 + ' + (t - 10) + '.' }; },
+          /* Kl.5 (LP21 Dezimal * ganze Zahl / 100) */ () => { if (rnd() < 0.5) { const a = pick([0.5, 1.5, 2.5, 3.5, 1.2, 2.4]); const b = pick([2, 4, 5, 6, 8, 10]); return { q: decAuto(a) + ' · ' + b + ' = ?', a: Math.round(a * b * 100) / 100, hint: 'Zerlege ' + decAuto(a) + ' in Ganze und Nachkommateil.' }; } const t = pick([10, 100, 1000]); const a = R(2, 25); return { q: a + ' · ' + t + ' = ?', a: a * t, hint: 'Bei · ' + t + ' rückst du die Stellen nach links.' }; },
+          /* Kl.6 (LP21 Dezimal * Dezimal) */ () => { const a = pick([1.2, 1.5, 2.4, 2.5, 3.2, 4.5, 6.4, 8.5]); const t = pick([0.5, 0.25, 1.5, 2.5, 10]); return { q: decAuto(a) + ' · ' + decAuto(t) + ' = ?', a: Math.round(a * t * 1000) / 1000, hint: '0,5 ist die Hälfte, 0,25 ist ein Viertel.' }; }
         ],
         divide: [
-          /* Kl.1 */ () => { const t = pick([1, 2, 5, 10]); const b = R(2, 10); return { q: (b * t) + ' : ' + t + ' = ?', a: b, hint: t === 10 ? 'Streiche die letzte Null.' : 'Wie oft passt ' + t + ' in ' + (b * t) + '?' }; },
-          /* Kl.2 */ () => { const t = pick([2, 4, 5, 10]); const b = R(2, 10); return { q: (b * t) + ' : ' + t + ' = ?', a: b, hint: 'Teile ' + (b * t) + ' in ' + t + ' gleiche Teile.' }; },
-          /* Kl.3 */ () => { const d = R(3, 9); const q0 = R(2, 9); const r = R(1, d - 1); const correct = q0 + ' Rest ' + r; const wrongs = []; for (let i = 0; i < 3; i++) { const wq = q0 + R(-1, 1); const wr = R(0, d - 1); const s = wq + ' Rest ' + wr; if (s !== correct && wrongs.indexOf(s) < 0) wrongs.push(s); } return chooseTask((d * q0 + r) + ' : ' + d + ' = ?', correct, wrongs, 'Wie oft geht ' + d + ' hinein? Der Rest bleibt übrig.'); },
-          /* Kl.4 */ () => { const d = R(3, 9); const b = R(4, 12); return { q: (d * b) + ' : ' + d + ' = ?', a: b, hint: 'Probiere die Malaufgabe ' + d + ' · ' + b + '.' }; },
-          /* Kl.5 */ () => { const t = pick([100, 1000]); const b = R(2, 9); return { q: (t * b) + ' : ' + t + ' = ?', a: b, hint: t === 100 ? 'Streiche die zwei letzten Nullen.' : 'Streiche die drei letzten Nullen.' }; },
-          /* Kl.6 */ () => { const d = R(2, 9); const n = R(2, 9) * d; const dec0 = (n / d) % 1; if (dec0 === 0) return { q: n + ' : ' + d + ' = ?', a: n / d, hint: 'Prüfe mit der Malaufgabe ' + d + ' · ' + (n / d) + '.' }; const q0 = Math.floor(n / d), r = n % d; const correct = dec0.toFixed(2).replace('.', ','); return chooseTask(n + ' : ' + d + ' = ? (mit Komma)', correct, [dec0.toFixed(1).replace('.', ','), ((q0 + 1) + ',' + Math.round((1 - dec0) * 10)), dec0.toFixed(1).replace('.', ',') + '5'], 'Rechne ' + q0 + ' ganz und dann den Rest weiter.'); }
+          /* Kl.1 (Halbieren bis 20) */ () => { const b = R(1, 10); return { q: 'Die Hälfte von ' + (b * 2) + ' = ?', a: b, hint: 'Teile ' + (b * 2) + ' in zwei gleich grosse Hälften.' }; },
+          /* Kl.2 (LP21 Kern-1x1 umgekehrt) */ () => { const t = pick([2, 4, 5, 10]); const b = R(2, 10); return { q: (b * t) + ' : ' + t + ' = ?', a: b, hint: 'Wie oft passt ' + t + ' in ' + (b * t) + '?' }; },
+          /* Kl.3 (LP21 Teilen mit Rest) */ () => { const d = R(3, 9); const q0 = R(2, 9); const r = R(1, d - 1); const correct = q0 + ' Rest ' + r; const wrongs = []; let guard = 0; while (wrongs.length < 3 && guard++ < 60) { const wq = Math.max(1, q0 + R(-1, 1)); const wr = R(0, d - 1); const s = (wr === 0 ? wq + ' Rest 0' : wq + ' Rest ' + wr); if (s !== correct && wrongs.indexOf(s) < 0) wrongs.push(s); } return chooseTask((d * q0 + r) + ' : ' + d + ' = ?', correct, wrongs, 'Wie oft passt ' + d + ' in ' + (d * q0 + r) + '? Der Rest bleibt übrig.'); },
+          /* Kl.4 (LP21 Zehner-Division ohne Rest) */ () => { const d = R(3, 9); const b = R(4, 12) * pick([1, 10]); return { q: (d * b) + ' : ' + d + ' = ?', a: b, hint: 'Nutze die Umkehraufgabe ' + d + ' · ? = ' + (d * b) + '.' }; },
+          /* Kl.5 (LP21 grössere Division / :10, :100) */ () => { if (rnd() < 0.5) { const t = pick([10, 100]); const b = R(12, 95); return { q: (t * b) + ' : ' + t + ' = ?', a: b, hint: 'Streiche entsprechend Nullen (Stellenwert).' }; } const d = pick([2, 3, 4, 5, 6]); const b = R(12, 35) / 10; const n = Math.round(d * b * 10) / 10; return { q: decAuto(n) + ' : ' + d + ' = ?', a: b, hint: 'Teile erst ohne Komma und setze es danach wieder.' }; },
+          /* Kl.6 (LP21 echte Dezimal-Division) */ () => { const cands = [[3, 2, 1.5], [5, 2, 2.5], [7, 2, 3.5], [9, 2, 4.5], [5, 4, 1.25], [7, 4, 1.75], [9, 4, 2.25], [11, 4, 2.75], [15, 4, 3.75], [6, 5, 1.2], [7, 5, 1.4], [9, 5, 1.8], [12, 5, 2.4], [14, 5, 2.8], [18, 8, 2.25], [10, 4, 2.5]]; const c = pick(cands); return { q: c[0] + ' : ' + c[1] + ' = ? (als Dezimalzahl)', a: c[2], hint: 'Teile ' + c[0] + ' durch ' + c[1] + ' und rechne den Rest als Dezimalzahl weiter.' }; }
         ],
         compare: [
-          /* Kl.1 */ () => { const a = R(1, 20); const b = R(1, 20); return chooseTask('Wie ist ' + a + ' … ' + b + '?', a < b ? '<' : (a > b ? '>' : '='), [], 'Auf dem Zahlenstrahl liegt die kleinere Zahl links.', true); },
-          /* Kl.2 */ () => { const a = R(10, 999); const b = R(10, 999); return chooseTask('Wie ist ' + a + ' … ' + b + '?', a < b ? '<' : (a > b ? '>' : '='), [], 'Vergleiche zuerst die Hunderter, dann die Zehner.', true); },
-          /* Kl.3 */ () => { const a = R(1, 99) / 10; const b = R(1, 99) / 10; return chooseTask('Wie ist ' + dec(a, 1) + ' … ' + dec(b, 1) + ' ?', a < b ? '<' : (a > b ? '>' : '='), [], 'Mit Komma: erst die Zehntel, dann die Einer.', true); },
-          /* Kl.4 */ () => { const a = R(-30, 30); const b = R(-30, 30); return chooseTask('Wie ist ' + a + ' … ' + b + '?', a < b ? '<' : (a > b ? '>' : '='), [], 'Die negativere Zahl liegt weiter links.', true); },
-          /* Kl.5 */ () => { const a = pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 4]]); const b = pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 4]]); const va = a[0] / a[1], vb = b[0] / b[1]; return chooseTask('Wie ist ' + fracText(a[0], a[1]) + ' … ' + fracText(b[0], b[1]) + ' ?', va < vb ? '<' : (va > vb ? '>' : '='), [], 'Brüche auf den Hauptnenner bringen.', true); },
-          /* Kl.6 */ () => { const a = R(5, 80); const b = R(5, 80); return chooseTask('Wie ist ' + a + ' % … ' + b + ' %?', a < b ? '<' : (a > b ? '>' : '='), [], 'Je größer der Prozentwert, desto größer die Zahl.', true); }
+          /* Kl.1 (LP21 ZR 20) */ () => { const a = R(1, 20); const b = R(1, 20); return chooseTask('Vergleiche: ' + a + ' … ' + b, a < b ? '<' : (a > b ? '>' : '='), [], 'Auf dem Zahlenstrahl liegt die kleinere Zahl links.', true); },
+          /* Kl.2 (LP21 ZR 100) */ () => { const a = R(10, 99); const b = R(10, 99); return chooseTask('Vergleiche: ' + a + ' … ' + b, a < b ? '<' : (a > b ? '>' : '='), [], 'Vergleiche zuerst die Zehner, dann die Einer.', true); },
+          /* Kl.3 (LP21 ZR 1000) */ () => { const a = R(100, 999); const b = R(100, 999); return chooseTask('Vergleiche: ' + a + ' … ' + b, a < b ? '<' : (a > b ? '>' : '='), [], 'Vergleiche zuerst die Hunderter, dann Zehner und Einer.', true); },
+          /* Kl.4 (LP21 bis 10'000) */ () => { const a = R(1000, 9999); const b = R(1000, 9999); return chooseTask('Vergleiche: ' + a + ' … ' + b, a < b ? '<' : (a > b ? '>' : '='), [], 'Vergleiche von links nach rechts: Tausender, Hunderter, Zehner, Einer.', true); },
+          /* Kl.5 (LP21 Dezimalzahlen) */ () => { const a = R(1, 99) / 10; const b = R(1, 99) / 10; return chooseTask('Vergleiche: ' + dec(a, 1) + ' … ' + dec(b, 1), a < b ? '<' : (a > b ? '>' : '='), [], 'Vergleiche zuerst die Ganzen vor dem Komma, dann die Zehntel.', true); },
+          /* Kl.6 (LP21 Bruch vs. Dezimal/Prozent) */ () => { const pool = [['1/2', 0.5], ['1/4', 0.25], ['3/4', 0.75], ['1/5', 0.2], ['2/5', 0.4], ['3/5', 0.6], ['0,3', 0.3], ['0,5', 0.5], ['0,75', 0.75], ['25 %', 0.25], ['50 %', 0.5], ['80 %', 0.8]]; const a = pick(pool); const b = pick(pool); return chooseTask('Vergleiche: ' + a[0] + ' … ' + b[0], a[1] < b[1] ? '<' : (a[1] > b[1] ? '>' : '='), [], 'Wandle beide Angaben in Dezimalzahlen oder Prozent um.', true); }
         ],
         numberline: [
-          /* Kl.1 */ () => { const a = R(2, 18); return { q: 'Welche Zahl kommt nach ' + a + '?', a: a + 1, hint: 'Einen Schritt nach rechts auf dem Zahlenstrahl.' }; },
-          /* Kl.2 */ () => { const a = R(11, 89); return { q: 'Welche Zahl ist 10 kleiner als ' + a + '?', a: a - 10, hint: 'Ein Zehner zurück bedeutet 10 kleiner.' }; },
-          /* Kl.3 */ () => { const a = R(100, 999); const pos = pick(['Hunderter', 'Zehner', 'Einer']); const digit = pos === 'Hunderter' ? Math.floor(a / 100) : (pos === 'Zehner' ? Math.floor(a / 10) % 10 : a % 10); return { q: 'Welche Ziffer ist die ' + pos + ' von ' + a + '?', a: digit, hint: 'Schreibe ' + a + ' untereinander auf.' }; },
-          /* Kl.4 */ () => { const a = R(11, 99); return { q: 'Runde ' + a + ' auf die nächste Zehnerzahl.', a: Math.round(a / 10) * 10, hint: 'Ab 5 wird aufgerundet.' }; },
-          /* Kl.5 */ () => { const a = R(101, 999); return { q: 'Runde ' + a + ' auf die nächste Hunderterzahl.', a: Math.round(a / 100) * 100, hint: 'Schau auf die Zehner: ab 50 geht es auf.' }; },
-          /* Kl.6 */ () => { const a = R(11, 999) / 10; return { q: 'Runde ' + decAuto(a) + ' auf ganze Zahlen.', a: Math.round(a), hint: 'Ab 5 am Nachkommateil wird aufgerundet.' }; }
+          /* Kl.1 (LP21 ZR 20) */ () => { const a = R(2, 18); const dir = pick([1, -1]); return { q: dir > 0 ? ('Welche Zahl kommt direkt nach ' + a + '?') : ('Welche Zahl kommt direkt vor ' + a + '?'), a: a + dir, hint: dir > 0 ? 'Einen Schritt nach rechts.' : 'Einen Schritt nach links.' }; },
+          /* Kl.2 (LP21 ZR 100) */ () => { const a = R(15, 85); const d = pick([10, -10]); return { q: d > 0 ? ('Welche Zahl ist 10 grösser als ' + a + '?') : ('Welche Zahl ist 10 kleiner als ' + a + '?'), a: a + d, hint: 'Nur die Zehnerziffer ändert sich um 1.' }; },
+          /* Kl.3 (LP21 Stellenwert ZR 1000) */ () => { const a = R(100, 999); const pos = pick(['Hunderter', 'Zehner', 'Einer']); const digit = pos === 'Hunderter' ? Math.floor(a / 100) : (pos === 'Zehner' ? Math.floor(a / 10) % 10 : a % 10); return { q: 'Welche Ziffer steht an der ' + pos + '-Stelle von ' + a + '?', a: digit, hint: 'H = erste, Z = mittlere, E = letzte Ziffer.' }; },
+          /* Kl.4 (LP21 Runden auf Zehner) */ () => { const a = R(11, 999); return { q: 'Runde ' + a + ' auf den nächsten Zehner.', a: Math.round(a / 10) * 10, hint: 'Bei Einer 0–4 abrunden, ab 5 aufrunden.' }; },
+          /* Kl.5 (LP21 Runden auf Hunderter) */ () => { const a = R(101, 4999); return { q: 'Runde ' + a + ' auf den nächsten Hunderter.', a: Math.round(a / 100) * 100, hint: 'Schau auf die Zehner: ab 50 wird aufgerundet.' }; },
+          /* Kl.6 (LP21 Dezimal runden) */ () => { const a = R(1, 99) + R(1, 9) / 10; return { q: 'Runde ' + decAuto(a) + ' auf eine ganze Zahl.', a: Math.round(a), hint: 'Ab ,5 wird aufgerundet, darunter abgerundet.' }; }
         ],
         clock: [
-          /* Kl.1 */ () => { const h = R(1, 12); const m = pick([0, 30]); return clockTask('Wie viel Uhr ist es?', h * 60 + m, [30, -30, 60], 'Der kurze Zeiger zeigt die Stunde, der lange die Minuten.', h * 60 + m); },
-          /* Kl.2 */ () => { const h = R(1, 12); const m = pick([15, 30, 45]); return clockTask('Wie viel Uhr ist es?', h * 60 + m, [15, -15, 30], 'Am Rand des Zifferblatts sind immer 5 Minuten.', h * 60 + m); },
-          /* Kl.3 */ () => { const h = R(1, 12); const m = R(1, 58); return clockTask('Wie viel Uhr ist es?', h * 60 + m, [5, -5, 30], 'Der lange Zeiger wandert in 5-Minuten-Schritten.', h * 60 + m); },
-          /* Kl.4 */ () => { const h = R(13, 23); const m = pick([0, 15, 30, 45]); return clockTask('Es ist nachmittags. Wie viel Uhr ist das in 24-Stunden-Schreibweise?', h * 60 + m, [60, -60, 15], 'Nachmittags: 13 Uhr = 1 Uhr nachmittags.', (h % 12) * 60 + m); },
-          /* Kl.5 */ () => { const h = R(1, 11); const m = pick([15, 30, 45]); const add = pick([15, 30, 45]); const res = h * 60 + m + add; return clockTask('Wie viel Uhr ist es ' + add + ' Minuten später?', res, [15, 30, -15], 'Gehe den kurzen Zeiger weiter im Uhrzeigersinn.', h * 60 + m); },
-          /* Kl.6 */ () => { const d = R(2, 9); return { q: 'Eine Stunde hat ' + d + ' · 15 Minuten. Wie viele Minuten sind das?', a: d * 15, hint: '4 · 15 = 60, das ist eine Stunde.' }; }
+          /* Kl.1 (ganze/halbe Stunden) */ () => { const h = R(1, 12); const m = pick([0, 30]); return clockTask('Wie viel Uhr ist es?', h * 60 + m, [30, -30, 60], 'Der kurze Zeiger zeigt die Stunde, der lange die Minuten.', h * 60 + m); },
+          /* Kl.2 (Viertelstunden) */ () => { const h = R(1, 12); const m = pick([15, 30, 45]); return clockTask('Wie viel Uhr ist es?', h * 60 + m, [15, -15, 30], 'Bei 3 sind es 15 min, bei 6 sind es 30 min, bei 9 sind es 45 min.', h * 60 + m); },
+          /* Kl.3 (5-Minuten-Schritte) */ () => { const h = R(1, 12); const m = R(1, 11) * 5; return clockTask('Wie viel Uhr ist es?', h * 60 + m, [5, -5, 15], 'Jede Zahl am Rand steht für 5 Minuten.', h * 60 + m); },
+          /* Kl.4 (24-Stunden-Zeit) */ () => { const h = R(13, 23); const m = pick([0, 15, 30, 45]); return clockTask('Es ist Nachmittag/Abend. Wie viel Uhr ist das (24-Stunden-Zeit)?', h * 60 + m, [60, -60, 15], 'Nachmittag: zur Zifferblatt-Stunde 12 dazuzählen.', (h % 12) * 60 + m); },
+          /* Kl.5 (Zeitspanne addieren) */ () => { const h = R(1, 11); const m = pick([10, 15, 20, 30, 45]); const add = pick([15, 25, 30, 45]); const res = h * 60 + m + add; return clockTask('Wie viel Uhr ist es ' + add + ' Minuten später?', res, [15, 30, -15], 'Zähle zuerst bis zur vollen Stunde, dann den Rest.', h * 60 + m); },
+          /* Kl.6 (Zeitdauer in Minuten) */ () => { const h1 = R(8, 15); const m1 = pick([10, 15, 20, 25, 35, 40, 45]); const dur = pick([45, 55, 65, 75, 85, 95, 105]); const t2 = h1 * 60 + m1 + dur; return { q: 'Wie viele Minuten vergehen von ' + fmtTime(h1 * 60 + m1) + ' bis ' + fmtTime(t2) + ' Uhr?', a: dur, hint: 'Rechne erst bis zur nächsten vollen Stunde, dann weiter.' }; }
         ],
         money: [
-          /* Kl.1 */ () => { const coin = pick([5, 10]); const n = R(2, 5); return moneyTask(n + ' Münzen zu ' + moneyText(coin) + ' ergeben wie viel?', coin * n, coin, 'Zähle die Münzen der Reihe nach.'); },
-          /* Kl.2 */ () => { const a = R(1, 12) * 5; const b = R(1, 8) * 5; return moneyTask(moneyText(a) + ' + ' + moneyText(b) + ' = ?', a + b, 5, 'Rechne in Fünfern: ' + (a / 5) + ' + ' + (b / 5) + '.'); },
-          /* Kl.3 */ () => { const price = R(3, 18) * 5; const paid = Math.ceil(price / 500) * 500; return moneyTask('Du bezahlst mit ' + moneyText(paid) + '. Was bleibt bei ' + moneyText(price) + ' übrig?', paid - price, 50, 'Ziehe schrittweise ab.'); },
-          /* Kl.4 */ () => { const a = R(2, 40) * 5; const b = R(1, 30) * 5; return moneyTask(moneyText(a) + ' + ' + moneyText(b) + ' = ?', a + b, 5, 'Der Rappen passt immer in die Zehntelstelle.'); },
-          /* Kl.5 */ () => { let a = R(3, 9) * 100 + pick([0, 50, 90]); let b = R(3, 9) * 100 + pick([0, 20, 70]); if (a === b) b += 20; return chooseTask('Welches Angebot ist teurer? ' + moneyText(a) + ' oder ' + moneyText(b) + '?', a > b ? moneyText(a) : moneyText(b), [a > b ? moneyText(b) : moneyText(a)], 'Vergleiche erst Franken, dann Rappen.'); },
-          /* Kl.6 */ () => { const a = R(4, 20) * 100; const p = pick([10, 20, 50]); return moneyTask('Du sparst ' + p + ' % von ' + moneyText(a) + '. Wie viel sparst du?', a * p / 100, 50, p + ' von ' + (a / 100) + ' Franken: ' + (a / 100) + ' · ' + p + ' / 100.'); }
+          /* Kl.1 (ganze Franken bis 20 Fr.) */ () => { const coin = pick([1, 2, 5]); const n = R(2, coin === 5 ? 4 : 6); return { q: n + ' Münzen zu ' + coin + ' ' + CURRENCY + ' ergeben wie viele ' + CURRENCY + '?', a: coin * n, hint: 'Zähle in ' + coin + 'er-Schritten.', opts: numOptions(coin * n, 3, Math.max(2, coin)) }; },
+          /* Kl.2 (Franken & 50 Rp.) */ () => { const a = R(2, 16) * 50; const b = R(1, 12) * 50; return moneyTask(moneyText(a) + ' + ' + moneyText(b) + ' = ?', a + b, 50, 'Zwei 50-Rappen-Stücke ergeben 1 Franken.'); },
+          /* Kl.3 (Rückgeld von 10/20 Fr.) */ () => { const price = R(3, 18) * 50; const paid = price <= 1000 ? 1000 : 2000; return moneyTask('Du bezahlst ' + moneyText(price) + ' mit ' + moneyText(paid) + '. Wie viel Rückgeld bekommst du?', paid - price, 50, 'Ergänze von ' + moneyText(price) + ' auf ' + moneyText(paid) + '.'); },
+          /* Kl.4 (Franken & Rappen addieren) */ () => { const a = R(10, 60) * 20; const b = R(5, 45) * 20; return moneyTask(moneyText(a) + ' + ' + moneyText(b) + ' = ?', a + b, 20, 'Addiere zuerst die Franken, dann die Rappen.'); },
+          /* Kl.5 (Stückpreis * Anzahl) */ () => { const unit = pick([150, 250, 350, 450, 120, 180]); const n = R(2, 5); return moneyTask(n + ' Hefte kosten je ' + moneyText(unit) + '. Wie viel kosten alle zusammen?', unit * n, 50, 'Multipliziere erst die Franken, dann die Rappen.'); },
+          /* Kl.6 (Rabatt in %) */ () => { const a = R(4, 20) * 500; const p = pick([10, 20, 25, 50]); return moneyTask('Du bekommst ' + p + ' % Rabatt auf ' + moneyText(a) + '. Wie viel sparst du?', a * p / 100, 50, p + ' % von ' + (a / 100) + ' ' + CURRENCY + ' berechnen.'); }
         ],
         units: [
-          /* Kl.1 */ () => { const cm = pick([50, 100, 200, 500, 1000]); return { q: cm + ' cm sind wie viele Meter?', a: cm / 100, hint: '100 cm = 1 m.' }; },
-          /* Kl.2 */ () => { const kg = R(2, 9); return { q: kg + ' kg sind wie viele Gramm?', a: kg * 1000, hint: '1 kg = 1000 g.' }; },
-          /* Kl.3 */ () => { const l = R(1, 5); return { q: l + ' l sind wie viele Milliliter?', a: l * 1000, hint: '1 l = 1000 ml.' }; },
-          /* Kl.4 */ () => { const m = R(2, 9); return { q: m + ' Minuten sind wie viele Sekunden?', a: m * 60, hint: '1 Minute = 60 Sekunden.' }; },
-          /* Kl.5 */ () => { const t = pick([['h', 'min', 60, R(2, 6)], ['min', 's', 60, R(2, 9)], ['kg', 'g', 1000, R(2, 8)], ['m', 'cm', 100, R(2, 9)]]); return { q: t[3] + ' ' + t[0] + ' sind wie viele ' + t[1] + '?', a: t[3] * t[2], hint: '1 ' + t[0] + ' = ' + t[2] + ' ' + t[1] + '.' }; },
-          /* Kl.6 */ () => { const a = R(2, 12); const b = R(2, 12); return { q: 'Ein Rechteck ist ' + a + ' cm breit und ' + b + ' cm lang. Wie groß ist der Flächeninhalt?', a: a * b, hint: 'Länge mal Breite.' }; }
+          /* Kl.1 (einfache Längen) */ () => { const m = R(1, 5); return { q: m + ' m sind wie viele cm?', a: m * 100, hint: '1 m = 100 cm.' }; },
+          /* Kl.2 (m <-> cm) */ () => { const cm = pick([100, 200, 300, 400, 500]); return { q: cm + ' cm sind wie viele Meter?', a: cm / 100, hint: '100 cm = 1 m.' }; },
+          /* Kl.3 (LP21 m/cm, kg/g, l/ml) */ () => { const t = pick([['m', 'cm', 100, R(2, 9)], ['kg', 'g', 1000, R(1, 6)], ['l', 'ml', 1000, R(1, 5)]]); return { q: t[3] + ' ' + t[0] + ' sind wie viele ' + t[1] + '?', a: t[3] * t[2], hint: '1 ' + t[0] + ' = ' + t[2] + ' ' + t[1] + '.' }; },
+          /* Kl.4 (LP21 Zeit, km, kg) */ () => { const t = pick([['h', 'min', 60, R(2, 5)], ['min', 's', 60, R(2, 6)], ['km', 'm', 1000, R(2, 8)], ['kg', 'g', 1000, R(2, 9)]]); return { q: t[3] + ' ' + t[0] + ' sind wie viele ' + t[1] + '?', a: t[3] * t[2], hint: '1 ' + t[0] + ' = ' + t[2] + ' ' + t[1] + '.' }; },
+          /* Kl.5 (LP21 Masse mit Komma) */ () => { const t = pick([['m', 'cm', 100, pick([1.5, 2.5, 0.5, 1.2, 3.4])], ['kg', 'g', 1000, pick([0.5, 1.5, 2.5, 0.25, 1.2])], ['km', 'm', 1000, pick([0.5, 1.5, 2.5, 0.4])], ['h', 'min', 60, pick([1.5, 2.5, 0.5])]]); return { q: decAuto(t[3]) + ' ' + t[0] + ' sind wie viele ' + t[1] + '?', a: Math.round(t[3] * t[2]), hint: '1 ' + t[0] + ' = ' + t[2] + ' ' + t[1] + '.' }; },
+          /* Kl.6 (LP21 Fläche & Umfang Rechteck) */ () => { const a = R(3, 12); const b = R(2, 10); if (rnd() < 0.5) return { q: 'Ein Rechteck ist ' + a + ' cm lang und ' + b + ' cm breit. Wie gross ist die Fläche in cm²?', a: a * b, hint: 'Fläche = Länge · Breite.' }; return { q: 'Ein Rechteck ist ' + a + ' cm lang und ' + b + ' cm breit. Wie gross ist der Umfang in cm?', a: 2 * (a + b), hint: 'Umfang = 2 · (Länge + Breite).' }; }
         ],
         fractions: [
-          /* Kl.1 */ () => { const d = pick([2, 4, 6, 8]); return { q: 'Wie viel ist die Hälfte von ' + d + '?', a: d / 2, hint: 'Teile ' + d + ' in zwei gleiche Hälften.' }; },
-          /* Kl.2 */ () => { const d = pick([4, 8, 12]); return { q: 'Wie viel ist ein Viertel von ' + d + '?', a: d / 4, hint: 'Teile ' + d + ' in vier gleiche Teile.' }; },
-          /* Kl.3 */ () => { const cands = ['1/2', '1/3', '1/4', '3/4']; const correct = pick(cands); const txt = correct === '1/2' ? 'die Hälfte' : (correct === '3/4' ? 'drei Viertel' : (correct === '1/3' ? 'ein Drittel' : 'ein Viertel')); return chooseTask('Welcher Bruch ist ' + txt + '?', correct, cands.filter(c => c !== correct), 'Teile den Kreis in gleich große Stücke.'); },
-          /* Kl.4 */ () => { const a = pick(['1/2', '2/3', '3/4', '1/4']); const b = pick(['1/2', '2/3', '3/4', '1/4']); return chooseTask('Wie viel ist ' + a + ' von ' + b + '?', fracMul(a, b), [a, b, '1/2'], 'Zähler mal Zähler, Nenner mal Nenner, dann kürzen.'); },
-          /* Kl.5 */ () => { const d = pick([4, 5, 6, 8, 10]); const a = R(1, d - 1); const b = R(1, d - a); const g = gcd(a + b, d); return chooseTask(a + '/' + d + ' + ' + b + '/' + d + ' = ?', fracText((a + b) / g, d / g), [fracText(a + b, d), fracText(Math.abs(a - b) / gcd(Math.abs(a - b), d) || 1, d / (gcd(Math.abs(a - b), d) || 1)), '1/2'], 'Gleiche Nenner: nur die Zähler addieren.'); },
-          /* Kl.6 */ () => { const cands = [['1/2', 0.5], ['1/4', 0.25], ['3/4', 0.75], ['1/5', 0.2]]; const c = cands[R(0, 3)]; return { q: 'Schreibe ' + c[0] + ' als Dezimalzahl.', a: c[1], hint: 'Teile den Zähler durch den Nenner.' }; }
+          /* Kl.1 */ () => { const d = pick([2, 4, 6, 8, 10]); return { q: 'Wie viel ist die Hälfte von ' + d + '?', a: d / 2, hint: 'Teile ' + d + ' in zwei gleich grosse Teile.' }; },
+          /* Kl.2 */ () => { const d = pick([4, 8, 12, 16]); return { q: 'Wie viel ist ein Viertel von ' + d + '?', a: d / 4, hint: 'Teile ' + d + ' durch 4.' }; },
+          /* Kl.3 */ () => { const cands = ['1/2', '1/3', '1/4', '3/4']; const correct = pick(cands); const txt = correct === '1/2' ? 'die Hälfte' : (correct === '3/4' ? 'drei Viertel' : (correct === '1/3' ? 'ein Drittel' : 'ein Viertel')); return chooseTask('Welcher Bruch ist ' + txt + '?', correct, cands.filter(c => c !== correct), 'Der Nenner unten zeigt, in wie viele Stücke geteilt wird.'); },
+          /* Kl.4 (LP21 Bruchteile von ganzen Zahlen) */ () => { const d = pick([2, 3, 4, 5]); const n = (d === 2) ? 1 : pick([1, d - 1]); const base = d * R(2, 8); return { q: 'Wie viel ist ' + n + '/' + d + ' von ' + base + '?', a: (base / d) * n, hint: 'Teile zuerst ' + base + ' durch ' + d + (n > 1 ? ' und mal ' + n + '.' : '.') }; },
+          /* Kl.5 (LP21 gleichnamige Brüche addieren, 4 eindeutige Optionen) */ () => { const d = pick([4, 5, 6, 8, 10]); const a = R(1, d - 2); const b = R(1, d - a); const sum = a + b; const g = gcd(sum, d); const correct = fracText(sum / g, d / g); const wrongs = []; const pool = [fracText(Math.max(1, sum - 1), d), fracText(Math.min(d, sum + 1), d), (a + b) + '/' + (d * 2), '1/' + d, fracText(Math.max(1, d - sum), d), '1/2', '3/4']; pool.forEach(w => { if (w !== correct && wrongs.indexOf(w) < 0 && wrongs.length < 3) wrongs.push(w); }); return chooseTask(a + '/' + d + ' + ' + b + '/' + d + ' = ?', correct, wrongs, 'Gleiche Nenner: nur die Zähler addieren und wenn möglich kürzen.'); },
+          /* Kl.6 (LP21 Bruch <-> Dezimal & Bruch von Bruch) */ () => { if (rnd() < 0.6) { const cands = [['1/2', 0.5], ['1/4', 0.25], ['3/4', 0.75], ['1/5', 0.2], ['2/5', 0.4], ['3/5', 0.6], ['4/5', 0.8], ['1/8', 0.125]]; const c = pick(cands); return { q: 'Schreibe ' + c[0] + ' als Dezimalzahl.', a: c[1], hint: 'Teile den Zähler durch den Nenner.' }; } const a = pick(['1/2', '1/3', '2/3', '3/4']); const b = pick(['1/2', '1/4', '3/4', '2/5']); const correct = fracMul(a, b); const wrongs = ['1/2', '1/3', '1/4', '2/3', '3/4', '1/6', '1/8'].filter(x => x !== correct).slice(0, 3); return chooseTask('Wie viel ist ' + a + ' von ' + b + '?', correct, wrongs, 'Zähler mal Zähler, Nenner mal Nenner, dann kürzen.'); }
         ],
         percent: [
-          /* Kl.5 */ () => { const a = pick([10, 20, 50, 100]); return { q: a + ' % von 100 = ?', a: a, hint: 'Prozent von 100 ist die Zahl selbst.' }; },
-          /* Kl.5 */ () => { const p = pick([10, 20, 50]); const b = R(2, 9) * 10; return { q: p + ' % von ' + b + ' = ?', a: b * p / 100, hint: 'Teile ' + b + ' in 100 Teile und nimm ' + p + '.' }; },
-          /* Kl.5 */ () => { const p = pick([25, 50, 75]); const b = pick([20, 40, 60, 80, 200]); return { q: p + ' % von ' + b + ' = ?', a: b * p / 100, hint: 'Ein Viertel von ' + b + ' ist ' + (b / 4) + '.' }; },
-          /* Kl.6 */ () => { const b = R(2, 9) * 20; const p = 10; return { q: 'Ein Roboter kostet ' + b + ' ' + CURRENCY + ' und wird ' + p + ' % billiger. Was kostet er jetzt?', a: b * (1 - p / 100), hint: 'Neuer Preis = alter Preis minus ' + p + ' %.' }; },
-          /* Kl.6 */ () => { const p = pick([10, 20, 25, 50]); const parts = R(2, 8); const total = parts * 100 / p; return { q: parts + ' Stück sind ' + p + ' % von wie vielen Stücken?', a: total, hint: 'Teile die gesuchte Zahl durch den Prozentsatz.' }; },
-          /* Kl.6 */ () => { const b = R(2, 8) * 25; const a = R(1, Math.max(1, Math.floor(b / 25))) * 25; const pct = Math.round((a / b) * 100); return chooseTask('Wie viel Prozent von ' + b + ' sind ' + a + ' ?', pct, [pct + 10, pct - 10, Math.min(100, pct + 25)], 'Anteil = ' + a + ' von ' + b + '.'); }
+          /* Kl.1 */ () => ({ q: '50 % von 10 = ?', a: 5, hint: '50 % ist die Hälfte.' }),
+          /* Kl.2 */ () => ({ q: '50 % von 20 = ?', a: 10, hint: '50 % ist die Hälfte.' }),
+          /* Kl.3 */ () => ({ q: '50 % von 100 = ?', a: 50, hint: '50 % ist die Hälfte.' }),
+          /* Kl.4 */ () => { const b = pick([20, 40, 60, 80, 100]); return { q: '50 % von ' + b + ' = ?', a: b / 2, hint: '50 % ist die Hälfte.' }; },
+          /* Kl.5 (LP21 einfache Prozente: 10, 20, 25, 50 %) */ () => { const p = pick([10, 20, 25, 50]); const b = (p === 25) ? pick([20, 40, 80, 100, 200]) : pick([20, 40, 50, 60, 80, 100, 200]); return { q: p + ' % von ' + b + ' = ?', a: (b * p) / 100, hint: p === 50 ? '50 % = Hälfte.' : (p === 25 ? '25 % = ein Viertel.' : (p === 10 ? '10 % = ein Zehntel (durch 10).' : '20 % = zweimal 10 %.')) }; },
+          /* Kl.6 (LP21 Rabatt, Anteil in %, Grundwert) */ () => { const mode = R(0, 2); if (mode === 0) { const b = R(2, 10) * 20; const p = pick([10, 20, 25]); return { q: 'Ein Roboter kostet ' + b + ' ' + CURRENCY + ' und wird ' + p + ' % günstiger. Was kostet er jetzt?', a: b * (100 - p) / 100, hint: 'Berechne zuerst ' + p + ' % von ' + b + ' und zieh sie ab.' }; } if (mode === 1) { const p = pick([10, 20, 25, 50]); const parts = R(3, 12); return { q: parts + ' Stück sind ' + p + ' %. Wie viele Stück sind 100 %?', a: (parts * 100) / p, hint: 'Wie oft passen ' + p + ' % in 100 %?' }; } const b = pick([20, 25, 40, 50, 200]); const step = b / pick([4, 5, 10]); const k = R(1, Math.min(4, Math.floor(b / step) - 1)); const a = Math.round(step * k); const pct = Math.round((a / b) * 100); const wrongs = [pct + 10, pct + 20, Math.max(5, pct - 10), pct === 50 ? 25 : 50].filter((v, i, arr) => v !== pct && v > 0 && v <= 100 && arr.indexOf(v) === i).slice(0, 3); return chooseTask('Wie viel Prozent von ' + b + ' sind ' + a + '?', pct + ' %', wrongs.map(v => v + ' %'), 'Welcher Bruchteil ist ' + a + ' von ' + b + '?'); }
         ],
         word: [
-          /* Kl.1 */ () => { const a = R(2, 6); const b = R(1, 5); const sym = pick(['apple', 'star', 'fish', 'balloon', 'car']); return { q: 'Du hast ' + a + ' ' + ic(sym) + ' und bekommst ' + b + ' dazu. Wie viele sind es?', a: a + b, hint: 'Zähle alle Dinge zusammen.' }; },
-          /* Kl.2 */ () => { const a = R(5, 12); const b = R(1, a - 1); const sym = pick(['apple', 'star', 'balloon', 'candy']); return { q: 'Du hast ' + a + ' ' + ic(sym) + ' und gibst ' + b + ' davon weg. Wie viele bleiben?', a: a - b, hint: 'Von ' + a + ' ' + b + ' wegnehmen.' }; },
-          /* Kl.3 */ () => { const n = R(2, 4); const price = R(1, 3) * 50; const have = R(2, 14) * 50; return chooseTask('Du kaufst ' + n + ' Dinge für ' + moneyText(price) + '. Hast du mit ' + moneyText(have) + ' genug?', have >= n * price ? 'Ja' : 'Nein', ['Nein', 'Ja'], 'Rechne ' + n + ' · ' + moneyText(price) + '.'); },
-          /* Kl.4 */ () => { const a = R(2, 5); const b = R(2, 5); const c = R(1, 4); return { q: a + ' Gruppen mit je ' + b + ' Dingen, und noch ' + c + ' extra. Wie viele sind es?', a: a * b + c, hint: 'Erst die Gruppen, dann das Extra.' }; },
-          /* Kl.5 */ () => { const per = pick([2, 3, 4, 5]); const need = R(3, 12) * per; return { q: 'In eine Schachtel passen ' + per + ' Stücke. Du brauchst ' + need + '. Wie viele Schachteln brauchst du mindestens?', a: Math.ceil(need / per), hint: 'Teile ' + need + ' durch ' + per + ' und runde auf.' }; },
-          /* Kl.6 */ () => { const per = pick([2, 3, 4]); const boxes = R(3, 6); return { q: 'Eine Kiste hat ' + per + ' Flaschen. ' + boxes + ' Kisten sind ' + (per * boxes) + ' Flaschen. Wie viele Flaschen sind in ' + (boxes * 2) + ' Kisten?', a: per * boxes * 2, hint: 'Verdopple die Kistenzahl und rechne neu.' }; }
+          /* Kl.1 (LP21 Plus bis 15) */ () => { const a = R(2, 8); const b = R(1, 7); const sym = pick(['apple', 'star', 'fish', 'balloon', 'car']); return { q: 'Du hast ' + a + ' ' + ic(sym) + ' und bekommst ' + b + ' dazu. Wie viele sind es?', a: a + b, hint: 'Zähle beide Zahlen zusammen.' }; },
+          /* Kl.2 (LP21 Minus bis 30) */ () => { const a = R(12, 30); const b = R(3, a - 2); const sym = pick(['apple', 'star', 'balloon', 'candy']); return { q: 'Du hast ' + a + ' ' + ic(sym) + ' und gibst ' + b + ' davon weg. Wie viele bleiben?', a: a - b, hint: 'Rechne ' + a + ' − ' + b + '.' }; },
+          /* Kl.3 (LP21 Einkauf mit 1x1 & Geld) */ () => { const n = R(2, 5); const price = pick([150, 200, 250, 300]); const have = R(4, 15) * 100; return chooseTask('Du kaufst ' + n + ' Dinge zu je ' + moneyText(price) + '. Reichen ' + moneyText(have) + '?', have >= n * price ? 'Ja' : 'Nein', ['Nein', 'Ja'], 'Rechne zuerst ' + n + ' · ' + moneyText(price) + '.'); },
+          /* Kl.4 (LP21 Punkt vor Strich / zweischrittig) */ () => { const a = R(3, 7); const b = R(3, 8); const c = R(2, 9); return { q: a + ' Gruppen mit je ' + b + ' Kindern, dazu kommen ' + c + ' weitere Kinder. Wie viele sind es?', a: a * b + c, hint: 'Erst ' + a + ' · ' + b + ', dann + ' + c + '.' }; },
+          /* Kl.5 (LP21 Verteilen mit Aufrunden) */ () => { const per = pick([4, 5, 6, 8]); const boxes = R(3, 8); const extra = R(1, per - 1); const need = boxes * per + extra; return { q: 'In eine Schachtel passen ' + per + ' Stücke. Du willst ' + need + ' Stücke verpacken. Wie viele Schachteln brauchst du mindestens?', a: Math.ceil(need / per), hint: 'Teile ' + need + ' durch ' + per + ' – für den Rest brauchst du noch eine Schachtel.' }; },
+          /* Kl.6 (LP21 Proportionalität / Dreisatz) */ () => { const unit = pick([1.5, 2.5, 3.5, 4, 6]); const n1 = pick([2, 3, 4]); const n2 = pick([5, 6, 7, 8]); const p1 = Math.round(unit * n1 * 10) / 10; const p2 = Math.round(unit * n2 * 10) / 10; return { q: n1 + ' Hefte kosten zusammen ' + decAuto(p1) + ' ' + CURRENCY + '. Wie viel kosten ' + n2 + ' Hefte (in ' + CURRENCY + ')?', a: p2, hint: 'Rechne zuerst den Preis für 1 Heft (' + decAuto(p1) + ' : ' + n1 + '), dann mal ' + n2 + '.' }; }
         ]
       };
       function fracMul(a, b) {
