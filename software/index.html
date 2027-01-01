@@ -3777,9 +3777,10 @@
     .game-header .conn-dot:not(.connected) {
       display: inline-flex !important;
       align-items: center;
+      gap: 7px;
       width: auto;
       height: 32px;
-      padding: 0 11px 0 24px;
+      padding: 0 12px;
       border-radius: 999px;
       background: #fff;
       border: 2px solid var(--ink);
@@ -3796,17 +3797,16 @@
     .game-header .conn-dot:not(.connected):active { transform: translateY(1px) }
     .game-header .conn-dot:not(.connected)::before {
       content: '';
-      position: absolute;
-      left: 9px;
-      top: 50%;
+      position: static;
       inset: auto;
-      transform: translateY(-50%);
+      transform: none;
       width: 9px;
       height: 9px;
       border-radius: 50%;
       background: var(--red-500);
       border: none;
       opacity: 1;
+      flex-shrink: 0;
     }
     .game-header .conn-dot:not(.connected)::after {
       content: 'Verbinden';
@@ -3817,8 +3817,8 @@
       transform: none;
     }
     @media (max-width: 440px) {
-      .game-header .conn-dot:not(.connected) { padding: 0 9px 0 21px; font-size: 12px; height: 30px }
-      .game-header .conn-dot:not(.connected)::before { left: 8px; width: 8px; height: 8px }
+      .game-header .conn-dot:not(.connected) { padding: 0 10px; gap: 6px; font-size: 12px; height: 30px }
+      .game-header .conn-dot:not(.connected)::before { width: 8px; height: 8px }
     }
     /* Code-Bausteine: klare Hierarchie (Start/STOP gross, Werkzeuge dezent) */
     .prog-actions {
@@ -3859,8 +3859,10 @@
       min-height: 36px;
       box-shadow: 2px 2px 0 var(--ink);
     }
-    /* Spiele-Kategorien innerhalb #katGrid */
+    /* Spiele-Kategorien innerhalb #katGrid (volle Breite in Flex UND Grid) */
     .kat-section-title {
+      flex: 1 0 100%;
+      width: 100%;
       grid-column: 1 / -1;
       font-family: 'Nunito', sans-serif;
       font-size: 14px;
@@ -3869,11 +3871,15 @@
       letter-spacing: .04em;
       color: var(--ink-soft);
       text-align: left;
-      padding: 10px 4px 2px;
+      padding: 10px 4px 4px;
       border-bottom: 2px dashed rgba(31, 26, 20, .14);
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .kat-section-title:first-child { margin-top: 0; padding-top: 0 }
+    /* Kacheln: genug Platz fuer lange Titel + rechten Pfeil */
+    .tile-grid .tile { padding-right: 34px }
+    .tile-grid .tile > div:last-child { min-width: 0; flex: 1 }
+    .tile-grid .tile-ttl { font-size: 16.5px; line-height: 1.2 }
     /* Farb-Kalibrierung: klares Farbfeld neben dem Titel */
     .cal-step-head {
       display: flex;
@@ -5168,7 +5174,7 @@
                   <span class="set-row-sub">Mindestens 50 mm</span>
                 </span>
                 <span style="display:flex;gap:6px;align-items:center;">
-                  <input type="number" id="distStop" class="quiz-input" style="min-width:86px;max-width:100px;" min="50" max="1200" step="10" value="100">
+                  <input type="number" id="distStop" class="quiz-input" style="width:110px;padding:6px 10px;font-size:18px;" min="50" max="1200" step="10" value="100">
                   <button class="btn btn-primary btn-sm" onclick="distSetStop()">Setzen</button>
                 </span>
               </div>
@@ -5178,7 +5184,7 @@
                   <span class="set-row-sub">Etwas grösser als der Stopp-Abstand</span>
                 </span>
                 <span style="display:flex;gap:6px;align-items:center;">
-                  <input type="number" id="distFree" class="quiz-input" style="min-width:86px;max-width:100px;" min="50" max="1200" step="10" value="130">
+                  <input type="number" id="distFree" class="quiz-input" style="width:110px;padding:6px 10px;font-size:18px;" min="50" max="1200" step="10" value="130">
                   <button class="btn btn-primary btn-sm" onclick="distSetFree()">Setzen</button>
                 </span>
               </div>
