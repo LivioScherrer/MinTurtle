@@ -3288,6 +3288,147 @@
       color: var(--ink-soft)
     }
     .speed-note.warn { color: #a24b1f; font-weight: 700 }
+    .speed-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px
+    }
+    .preset-chip {
+      flex: 1 1 auto;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .08s ease, background .12s ease, color .12s ease
+    }
+    .preset-chip:active { transform: translateY(1px) }
+    .preset-chip.active {
+      background: var(--teal-700);
+      border-color: var(--ink);
+      color: #fff;
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+    /* Einstellungen: klare Schalter, Segmented Controls, aufgeraeumte Zeilen */
+    .set-list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; text-align: left }
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 4px;
+      border-bottom: 1px solid rgba(0, 0, 0, .08)
+    }
+    .set-row:last-child { border-bottom: none }
+    .set-row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+    .set-row-title { font-size: 15px; font-weight: 800; color: var(--ink) }
+    .set-row-sub { font-size: 12.5px; color: var(--ink-soft); line-height: 1.3 }
+    .tgl {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      cursor: pointer
+    }
+    .tgl input { position: absolute; opacity: 0; width: 0; height: 0 }
+    .tgl-track {
+      width: 54px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #d8d5cc;
+      position: relative;
+      transition: background .16s ease
+    }
+    .tgl-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--ink);
+      transition: transform .16s ease
+    }
+    .tgl input:checked + .tgl-track { background: var(--teal-700) }
+    .tgl input:checked + .tgl-track::after { transform: translateX(24px) }
+    .tgl input:focus-visible + .tgl-track { outline: 3px solid var(--amber-500); outline-offset: 2px }
+    .set-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+      background: #e8e5dc;
+      color: var(--ink);
+      margin-left: 6px;
+      vertical-align: middle
+    }
+    .set-badge.on { background: var(--teal-200); color: var(--ink) }
+    .set-badge.warn { background: #ffd4d4; color: #8c1d18 }
+    .seg {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+      width: 100%
+    }
+    .seg-btn {
+      flex: 1 1 120px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .12s ease, color .12s ease
+    }
+    .seg-btn.active {
+      background: var(--teal-700);
+      color: #fff;
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+    .set-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px
+    }
+    .set-more {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--card);
+      padding: 12px 16px;
+      margin-top: 14px;
+      text-align: left
+    }
+    .set-more summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+    .set-more summary::after { content: '▾'; font-size: 18px; transition: transform .15s ease }
+    .set-more[open] summary::after { transform: rotate(180deg) }
+    .set-more-body { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(0, 0, 0, .1) }
     .game-header {
       gap: 6px;
       padding: 0 8px
@@ -4002,6 +4143,12 @@
                      aria-label="Fahrgeschwindigkeit in Millimetern pro Sekunde">
               <span class="speed-value"><b id="driveSpeedVal">150</b> mm/s</span>
             </div>
+            <div class="speed-presets" id="driveSpeedPresets">
+              <button type="button" class="preset-chip" data-speed="80" onclick="quickSetSpeed(80)">80 · Langsam</button>
+              <button type="button" class="preset-chip" data-speed="150" onclick="quickSetSpeed(150)">150 · Normal</button>
+              <button type="button" class="preset-chip" data-speed="300" onclick="quickSetSpeed(300)">300 · Schnell</button>
+              <button type="button" class="preset-chip" data-speed="500" onclick="quickSetSpeed(500)">500 · Turbo</button>
+            </div>
             <div class="speed-note" id="driveSpeedNote">Warte auf den Roboter …</div>
           </div>
           <div class="feedback-msg" id="driveFeedback"></div>
@@ -4544,99 +4691,131 @@
         <div class="arena">
           <div id="parentBody">
             <div class="game-title">Einstellungen</div>
-            <div class="game-desc">Die <b>Klasse</b> wählst du oben rechts neben <b>Hilfe</b>.
-            Alles andere läuft von selbst – der Roboter merkt sich seine Einstellungen selbst.</div>
+            <div class="game-desc">Der Roboter merkt sich seine Einstellungen automatisch.</div>
 
 
             <div class="mesh-section">
-              <label style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;">
-                <input type="checkbox" id="parentSound" style="width:22px;height:22px;" checked> Spieleffekte
-              </label>
-              <label style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;margin-top:6px;">
-                <input type="checkbox" id="parentSpeech" style="width:22px;height:22px;"> Aufgaben vorlesen (Stimme)
-              </label>
-              <label style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;margin-top:6px;">
-                <input type="checkbox" id="parentVibrate" style="width:22px;height:22px;" checked> Vibration
-              </label>
-              <label style="display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;margin-top:6px;">
-                <input type="checkbox" id="parentRewards" style="width:22px;height:22px;" checked> Sterne &amp; Abzeichen zeigen
-              </label>
+              <div class="mesh-section-title">Sicherheit <span class="set-badge" id="edgeGuardBadge">…</span></div>
+              <div class="set-list">
+                <label class="set-row">
+                  <span class="set-row-info">
+                    <span class="set-row-title">Tischkanten-Schutz</span>
+                    <span class="set-row-sub">Stoppt den Roboter automatisch an dunklen Tischkanten.</span>
+                  </span>
+                  <span class="tgl">
+                    <input type="checkbox" id="edgeGuardToggle" checked onchange="edgeGuardToggleChange(this.checked)">
+                    <span class="tgl-track"></span>
+                  </span>
+                </label>
+              </div>
+              <div class="set-inline">
+                <button class="btn btn-grey btn-sm" id="btnEdgeRelease" onclick="sendCommand('EDGE:RESET')">Not-Halt freigeben</button>
+              </div>
+              <div class="game-desc" id="edgeGuardState" style="margin-top:6px;">&nbsp;</div>
             </div>
 
 
             <div class="mesh-section">
-              <div class="mesh-section-title">Fahren</div>
-              <div class="game-desc">Wie schnell der Roboter fährt.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <label class="game-desc" for="settingsSpeed">Tempo (mm/s):</label>
+              <div class="mesh-section-title">Tempo</div>
+              <div class="speed-presets" id="settingsSpeedPresets">
+                <button type="button" class="preset-chip" data-speed="80" onclick="quickSetSpeed(80)">80 · Langsam</button>
+                <button type="button" class="preset-chip" data-speed="150" onclick="quickSetSpeed(150)">150 · Normal</button>
+                <button type="button" class="preset-chip" data-speed="300" onclick="quickSetSpeed(300)">300 · Schnell</button>
+                <button type="button" class="preset-chip" data-speed="500" onclick="quickSetSpeed(500)">500 · Turbo</button>
+              </div>
+              <div class="set-inline">
+                <label class="game-desc" for="settingsSpeed">Eigener Wert (mm/s):</label>
                 <input type="number" id="settingsSpeed" min="20" max="500" step="10" value="150"
-                       style="width:92px;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--card);color:var(--ink)">
-                <button class="btn btn-primary" onclick="settingsSetSpeed()">Setzen</button>
+                       style="width:92px;padding:8px;border-radius:10px;border:2px solid var(--ink);font:inherit;background:var(--card);color:var(--ink)">
+                <button class="btn btn-primary btn-sm" onclick="settingsSetSpeed()">Setzen</button>
               </div>
-              <div class="game-desc" style="margin-top:10px;">Langsamer = ruhiger und sicherer. Der
-              Roboter merkt sich das.</div>
+              <div class="game-desc" id="settingsSpeedState" style="margin-top:6px;">&nbsp;</div>
             </div>
 
 
             <div class="mesh-section">
-              <div class="mesh-section-title">Fahrgefühl</div>
-              <div class="game-desc">Wie fein der Roboter seine Räder bewegt.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <label class="game-desc" for="settingsMicrosteps">Mikroschritte:</label>
-                <select id="settingsMicrosteps" class="quiz-input" style="max-width:150px;min-width:0;">
-                  <option value="1">1 – ruckelt</option>
-                  <option value="2">2</option>
-                  <option value="4">4</option>
-                  <option value="8">8</option>
-                  <option value="16" selected>16 – ruhig</option>
-                  <option value="32">32 – sehr fein</option>
-                  <option value="64">64 – extra fein</option>
-                  <option value="128">128 – superfein</option>
-                  <option value="256">256 – am feinsten</option>
-                </select>
-                <button class="btn btn-primary" onclick="settingsSetMicrosteps()">Setzen</button>
+              <div class="mesh-section-title">App &amp; Feedback</div>
+              <div class="set-list">
+                <label class="set-row">
+                  <span class="set-row-info">
+                    <span class="set-row-title">Spieleffekte</span>
+                    <span class="set-row-sub">Kurze Töne bei Erfolg und Start</span>
+                  </span>
+                  <span class="tgl"><input type="checkbox" id="parentSound" checked><span class="tgl-track"></span></span>
+                </label>
+                <label class="set-row">
+                  <span class="set-row-info">
+                    <span class="set-row-title">Aufgaben vorlesen</span>
+                    <span class="set-row-sub">Sprachausgabe für jüngere Kinder</span>
+                  </span>
+                  <span class="tgl"><input type="checkbox" id="parentSpeech"><span class="tgl-track"></span></span>
+                </label>
+                <label class="set-row">
+                  <span class="set-row-info">
+                    <span class="set-row-title">Vibration</span>
+                    <span class="set-row-sub">Kurzes haptisches Feedback auf Handy/Tablet</span>
+                  </span>
+                  <span class="tgl"><input type="checkbox" id="parentVibrate" checked><span class="tgl-track"></span></span>
+                </label>
+                <label class="set-row">
+                  <span class="set-row-info">
+                    <span class="set-row-title">Sterne &amp; Abzeichen</span>
+                    <span class="set-row-sub">Fortschritt und Belohnungen anzeigen</span>
+                  </span>
+                  <span class="tgl"><input type="checkbox" id="parentRewards" checked><span class="tgl-track"></span></span>
+                </label>
               </div>
-              <div class="game-desc" style="margin-top:10px;">Je mehr Mikroschritte, desto ruhiger
-              fährt der Roboter. 256 ist am feinsten, braucht bei hohem Tempo aber so viele
-              Schritte pro Sekunde, dass das Tempo automatisch gekappt wird (Anzeige = echtes Tempo).
-              Das wirkt nur auf die Fahrweise, <b>nicht</b> auf die Strecken – „vorwärts 10 cm“ bleibt
-              immer 10 cm.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <span class="game-desc" style="font-weight:700;">Modus:</span>
-                <span class="game-desc" id="settingsMode" style="font-weight:700;">…</span>
-                <button class="btn btn-grey btn-sm" onclick="settingsSetMode(false)">StealthChop (leise)</button>
-                <button class="btn btn-grey btn-sm" onclick="settingsSetMode(true)">SpreadCycle (stark)</button>
-              </div>
-              <div class="game-desc" style="margin-top:6px;">StealthChop ist leise, SpreadCycle hat mehr
-              Drehmoment. Der Wechsel geht nur im Stillstand – sonst lehnt der Roboter mit TMC:BUSY ab.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <label class="game-desc" for="settingsRamp">Anfahren (ms):</label>
-                <input type="number" id="settingsRamp" class="quiz-input" style="max-width:110px;min-width:0;" min="0" max="2000" step="10" value="150">
-                <button class="btn btn-primary" onclick="settingsSetRamp()">Setzen</button>
-              </div>
-              <div class="game-desc" style="margin-top:6px;">So lange braucht der Roboter bis zum vollen Tempo (0 = sofort).</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <label class="game-desc" for="settingsSpinMs">Einschalten (ms):</label>
-                <input type="number" id="settingsSpinMs" class="quiz-input" style="max-width:110px;min-width:0;" min="0" max="3000" step="50" value="500">
-                <button class="btn btn-primary" onclick="settingsSetSpin()">Setzen</button>
-              </div>
-              <div class="game-desc" style="margin-top:6px;">Kurze Drehung nach dem Einschalten (0 = aus, wirkt ab Neustart).</div>
-              <div class="game-desc" id="driveFeelState" style="margin-top:6px;">&nbsp;</div>
             </div>
 
 
-            <div class="mesh-section">
-              <div class="mesh-section-title">Kanten-Schutz</div>
-              <div class="game-desc">Der Roboter merkt die Tischkante und hält an, damit er nicht
-              runterfällt. <b>Immer an</b> — lässt sich nicht ausschalten.</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px;">
-                <button class="btn btn-grey" onclick="sendCommand('EDGE:RESET')">Freigeben</button>
+            <details class="set-more">
+              <summary>Erweiterte Motor-Einstellungen</summary>
+              <div class="set-more-body">
+                <div class="set-row-title" style="text-align:center;">Motor-Modus (<span id="settingsMode">…</span>)</div>
+                <div class="seg">
+                  <button type="button" class="seg-btn" id="btnModeStealth" onclick="settingsSetMode(false)">StealthChop · Leise</button>
+                  <button type="button" class="seg-btn" id="btnModeSpread" onclick="settingsSetMode(true)">SpreadCycle · Stark</button>
+                </div>
+
+                <div class="set-row-title" style="text-align:center;margin-top:14px;">Anfahr-Rampe</div>
+                <div class="speed-presets" id="settingsRampPresets">
+                  <button type="button" class="preset-chip" data-ramp="0" onclick="quickSetRamp(0)">0 ms · Sofort</button>
+                  <button type="button" class="preset-chip" data-ramp="150" onclick="quickSetRamp(150)">150 ms · Sanft</button>
+                  <button type="button" class="preset-chip" data-ramp="400" onclick="quickSetRamp(400)">400 ms · Weich</button>
+                </div>
+                <div class="set-inline">
+                  <label class="game-desc" for="settingsRamp">Anfahren (ms):</label>
+                  <input type="number" id="settingsRamp" class="quiz-input" style="max-width:100px;min-width:0;" min="0" max="2000" step="10" value="150">
+                  <button class="btn btn-primary btn-sm" onclick="settingsSetRamp()">Setzen</button>
+                </div>
+
+                <div class="set-inline" style="margin-top:14px;">
+                  <label class="game-desc" for="settingsMicrosteps">Mikroschritte:</label>
+                  <select id="settingsMicrosteps" class="quiz-input" style="max-width:155px;min-width:0;">
+                    <option value="1">1 – grob</option>
+                    <option value="2">2</option>
+                    <option value="4">4</option>
+                    <option value="8">8</option>
+                    <option value="16" selected>16 – ruhig</option>
+                    <option value="32">32 – sehr fein</option>
+                    <option value="64">64 – extra fein</option>
+                    <option value="128">128 – superfein</option>
+                    <option value="256">256 – am feinsten</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm" onclick="settingsSetMicrosteps()">Setzen</button>
+                </div>
+
+                <div class="set-inline" style="margin-top:10px;">
+                  <label class="game-desc" for="settingsSpinMs">Einschalt-Drehung (ms):</label>
+                  <input type="number" id="settingsSpinMs" class="quiz-input" style="max-width:100px;min-width:0;" min="0" max="3000" step="50" value="0">
+                  <button class="btn btn-primary btn-sm" onclick="settingsSetSpin()">Setzen</button>
+                </div>
+                <div class="game-desc" id="driveFeelState" style="margin-top:8px;text-align:center;">&nbsp;</div>
               </div>
-              <div class="game-desc" id="edgeGuardState" style="margin-top:8px;">&nbsp;</div>
-            </div>
+            </details>
 
 
-            <div class="mesh-section">
+            <div class="mesh-section" style="margin-top:14px;">
               <div class="mesh-section-title">Daten</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
                 <button class="btn btn-sm btn-grey" onclick="progressExport()">Fortschritt als Text</button>
@@ -5709,6 +5888,7 @@ function updateConnectionUI(isConn, text) {
           const p = msg.substring(5).split(',');
           motorSetVal('motorRamp', p[0]);
           motorSetVal('settingsRamp', p[0]);
+          highlightRampPresets(p[0]);
           motorFeedback(p[1] === '1'
             ? 'Anfahren: ' + p[0] + ' ms bis zum Tempo oben (gespeichert).'
             : 'Anfahren: aus, der Roboter faehrt sofort mit vollem Tempo (gespeichert).');
@@ -7336,27 +7516,58 @@ function updateConnectionUI(isConn, text) {
       // Firmware-Stand ist massgeblich - erst die Antwort EDGE=1 zeigt
       // den Zustand an.
       function edgeGuardUiShow(active, clear, emergency) {
+        const tgl = document.getElementById('edgeGuardToggle');
+        if (tgl) tgl.checked = !!active;
+        const badge = document.getElementById('edgeGuardBadge');
+        if (badge) {
+          badge.classList.remove('on', 'warn');
+          if (emergency) { badge.textContent = 'NOT-HALT'; badge.classList.add('warn'); }
+          else if (active) { badge.textContent = 'AN'; badge.classList.add('on'); }
+          else { badge.textContent = 'AUS'; }
+        }
+        const rel = document.getElementById('btnEdgeRelease');
+        if (rel) {
+          rel.className = emergency ? 'btn btn-danger btn-sm' : 'btn btn-grey btn-sm';
+        }
         const st = document.getElementById('edgeGuardState');
         if (st) {
           let txt = active
-            ? 'Der Roboter hält an der Tischkante an.'
-            : 'Achtung: der Roboter fährt über die Tischkante hinaus.';
-          if (emergency) txt += ' Er steht gerade an der Kante – erst „Freigeben" drücken.';
+            ? 'Aktiv: Der Roboter stoppt an der Tischkante.'
+            : 'Ausgeschaltet: Kein Kanten-Stopp (gut für dunkle/gemusterte Tische).';
+          if (emergency) txt = 'Not-Halt aktiv – Roboter auf den Tisch stellen oder „Not-Halt freigeben“ drücken.';
           st.textContent = txt;
         }
       }
-      // Tempo aus den Einstellungen setzen. Das war vorher auf der
-      // Entwicklerseite "Motor & TMC" - dort ist es jetzt weg, hier ist es die
-      // einzige Stelle, an der eine Fahrgeschwindigkeit eingestellt wird.
+      function edgeGuardToggleChange(on) {
+        sendCommand(on ? 'EDGE:ON' : 'EDGE:OFF');
+      }
+      function highlightSpeedPresets(mmS) {
+        const v = Math.round(Number(mmS));
+        document.querySelectorAll('.preset-chip[data-speed]').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.speed, 10) === v);
+        });
+      }
+      function quickSetSpeed(v) {
+        const el = document.getElementById('settingsSpeed');
+        if (el) el.value = v;
+        const sl = document.getElementById('driveSpeed');
+        if (sl) sl.value = v;
+        const dv = document.getElementById('driveSpeedVal');
+        if (dv) dv.textContent = v;
+        highlightSpeedPresets(v);
+        sendCommand('SPEED:' + v);
+      }
       function settingsSetSpeed() {
         const el = document.getElementById('settingsSpeed');
-        const st = document.getElementById('edgeGuardState');
+        const st = document.getElementById('settingsSpeedState');
         if (!el) return;
         const v = parseFloat(el.value);
         if (isNaN(v) || v < 20 || v > 500) {
           if (st) st.textContent = 'Bitte ein Tempo zwischen 20 und 500 mm/s eintragen.';
           return;
         }
+        if (st) st.textContent = 'Tempo ' + Math.round(v) + ' mm/s gesendet.';
+        highlightSpeedPresets(v);
         sendCommand('SPEED:' + v);
       }
       // Mikroschritte 1..256: beeinflusst NUR die Fahrweise (weich/ruhig), nie die
@@ -7384,12 +7595,30 @@ function updateConnectionUI(isConn, text) {
       function settingsModeShow(spread) {
         const el = document.getElementById('settingsMode');
         if (el) el.textContent = spread ? 'SpreadCycle' : 'StealthChop';
+        const bSt = document.getElementById('btnModeStealth');
+        const bSp = document.getElementById('btnModeSpread');
+        if (bSt) bSt.classList.toggle('active', !spread);
+        if (bSp) bSp.classList.toggle('active', !!spread);
+      }
+      function highlightRampPresets(ms) {
+        const v = Math.round(Number(ms));
+        document.querySelectorAll('.preset-chip[data-ramp]').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.ramp, 10) === v);
+        });
+      }
+      function quickSetRamp(v) {
+        const el = document.getElementById('settingsRamp');
+        if (el) el.value = v;
+        highlightRampPresets(v);
+        settingsFeelMsg('Sende Anfahren ' + v + ' ms ...');
+        sendCommand('RAMP:' + v);
       }
       function settingsSetRamp() {
         const el = document.getElementById('settingsRamp');
         if (!el) return;
         const v = parseInt(el.value, 10);
         if (isNaN(v) || v < 0 || v > 2000) { settingsFeelMsg('Anfahren muss zwischen 0 und 2000 ms liegen (0 = sofort).'); return; }
+        highlightRampPresets(v);
         settingsFeelMsg('Sende Anfahren ' + v + ' ms ...');
         sendCommand('RAMP:' + v);
       }
@@ -7833,7 +8062,7 @@ function updateConnectionUI(isConn, text) {
             titel: 'Code-Bausteine',
             schritte: [
               { title: 'Bausteine ziehen', detailHtml: 'Zieh einen Baustein aus der Palette in dein Programm – auch in den Körper eines Wiederhole-Blockes. Die Reiter oben gruppieren die Bausteine nach Aufgabe.' },
-              { title: 'Fahren mit festen Strecke', detailHtml: '<b>Vorwärts</b> / <b>Rückwärts</b> in Zentimetern, <b>Drehe links</b> / <b>rechts</b> in Grad. Die Zahl im Baustein kannst du antippen. <b>Tempo</b> stellt die Geschwindigkeit in mm/s für alles ein, was danach im Programm fährt – nach dem Programm gilt wieder das alte Tempo.' },
+              { title: 'Fahren mit fester Strecke', detailHtml: '<b>Vorwärts</b> / <b>Rückwärts</b> in Zentimetern, <b>Drehe links</b> / <b>rechts</b> in Grad. Die Zahl im Baustein kannst du antippen. <b>Tempo</b> stellt die Geschwindigkeit in mm/s für alles ein, was danach im Programm fährt – nach dem Programm gilt wieder das alte Tempo.' },
               { title: 'Fahren bis etwas da ist', detailHtml: 'Das sind die zwei wichtigsten Bausteine:<br>· <b>Fahre bis [Farbe]</b> – fährt los und hält von selbst, sobald die Farbe unter dem Roboter liegt.<br>· <b>Fahre bis Abstand [mm]</b> – fährt los und hält, wenn nur noch so viel Platz ist.<br>Steht die Farbe schon da, wo der Roboter startet, fährt er erst los und hält erst bei der <i>nächsten</i> Farbe.' },
               { title: 'Warten', detailHtml: '<b>Warte [s]</b> zählt ganze Sekunden. <b>Warte bis [Farbe]</b> bleibt stehen, bis die Farbe da ist. <b>Warte bis Abstand [mm]</b> bleibt stehen, bis wieder Platz ist.' },
               { title: 'Wiederholen', detailHtml: '<b>Wiederhole [n] mal</b> und <b>Wiederhole bis [Farbe]</b> lassen sich <b>ineinander verschachteln</b> – z. B. „3× je 4× 2 cm fahren“.' },
@@ -8788,6 +9017,9 @@ function updateConnectionUI(isConn, text) {
           const p = msg.substring(6).split(',');
           const el = document.getElementById('settingsSpeed');
           if (el) el.value = p[0];
+          highlightSpeedPresets(p[0]);
+          const st = document.getElementById('settingsSpeedState');
+          if (st) st.textContent = 'Aktuell gespeichert: ' + Math.round(parseFloat(p[0])) + ' mm/s';
           return true;
         }
         if (msg.startsWith('FLOOR=')) return true;   // gelernt, nicht anzuzeigen
@@ -8894,6 +9126,7 @@ function updateConnectionUI(isConn, text) {
         if (isNaN(mmS)) return;
         const sl = document.getElementById('driveSpeed');
         if (sl && !driveSpeedDragging) sl.value = mmS;
+        highlightSpeedPresets(mmS);
         driveSpeedShow(mmS, stepsS);
       }
       // ==========================================
@@ -10815,9 +11048,9 @@ function slalomRefreshUi() {
              hint: 'Gilt für alles, was danach im Programm fährt – nach dem Programm gilt wieder das alte Tempo.' },
         // --- Fahren BIS etwas eintritt (die wichtigsten Bloecke) ---
         P: { label: 'fahre bis', unit: '', def: 0, min: 0, max: 5, loop: false, slot: 'color',
-             hint: 'Fährt los und hält an, sobald die Farbe da ist. Findet er sie nicht, hält er nach 1,5 m oder 20 s. Solange der Tischkanten-Wächter an ist, fährt er dafür langsamer – so bleibt er sicher vor der Kante stehen.' },
+             hint: 'Fährt los und hält an, sobald die Farbe da ist. Findet er sie nicht, hält er nach 1,5 m oder 20 s.' },
         D: { label: 'fahre bis Abstand', unit: 'mm', def: 150, min: 20, max: 1500, loop: false, slot: 'num',
-             hint: 'Fährt los und hält, wenn nur noch der eingetragene Abstand frei ist. Solange der Tischkanten-Wächter an ist, fährt er dafür langsamer.' },
+             hint: 'Fährt los und hält, wenn nur noch der eingetragene Abstand frei ist.' },
         // --- Warten ---
         W: { label: 'warte', unit: 's', def: 1, min: 1, max: 10, loop: false, slot: 'num' },
         V: { label: 'warte bis', unit: '', def: 0, min: 0, max: 5, loop: false, slot: 'color',

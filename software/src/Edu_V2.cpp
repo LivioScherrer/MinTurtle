@@ -453,9 +453,8 @@ static bool cmdDist(const String& cmd) {
     return true;
   }
   if (cmd == "EDGE:OFF") {
-    edgeGuardSet(true);
-    sendStatus("EDGE:ON");
-    Serial.println("[KANTE] EDGE:OFF ignoriert - Waechter ist immer aktiv");
+    edgeGuardSet(false);
+    sendStatus("EDGE:OFF");
     return true;
   }
   if (cmd == "EDGE:RESET") {
@@ -1435,7 +1434,7 @@ void setup() {
 
 configLoad();
 
-edgeGuardSet(true);
+edgeGuardSet(config.edgeGuard);
 
 initSteppers();
   Serial.println("[MOTOR] Motor-Task auf Core 0 gestartet (feste Geschwindigkeit, sanftes Anfahren)");

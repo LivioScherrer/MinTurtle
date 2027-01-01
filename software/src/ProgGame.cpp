@@ -62,43 +62,30 @@ static uint32_t colMatchStart = 0;
 static int8_t   colMatchIdx   = -1;
 
 constexpr uint16_t EDGE_RAW_C_MAX   = 135;
-constexpr uint16_t EDGE_RAW_C_RELEASE = 175;
-constexpr uint8_t  EDGE_CONFIRM_N   = 3;
+constexpr uint16_t EDGE_RAW_C_RELEASE = 160;
+constexpr uint8_t  EDGE_CONFIRM_N   = 2;
 
 static volatile uint8_t s_edgeCount = 0;
 static volatile bool    s_edgeGuardOn = false;
 static volatile bool    s_edgeBlocked = false;
 
-bool edgeGuardActive()   { return true; }
+bool edgeGuardActive()   { return s_edgeGuardOn; }
 bool edgeGuardBlocked()  { return s_edgeBlocked; }
 void edgeGuardReset()    { s_edgeCount = 0; s_edgeBlocked = false; }
 void edgeGuardSet(bool on) {
-  (void)on;
-  const bool changed = !s_edgeGuardOn;
-  s_edgeGuardOn = true;
-  config.edgeGuard = true;
-  if (changed) configSaveBool("edgeGuard", true);
+  const bool changed = (s_edgeGuardOn != on) || (config.edgeGuard != on);
+  s_edgeGuardOn = on;
+  config.edgeGuard = on;
+  if (changed) configSaveBool("edgeGuard", on);
   edgeGuardReset();
-  Serial.println("[KANTE] Waechter aktiv - stoppt an der Tischkante (alle Modi)");
+  if (!on) motorReleaseEmergency();
+  Serial.printf("[KANTE] Waechter %s\n", on ? "aktiv - stoppt an der Tischkante" : "ausgeschaltet");
 }
 
 uint16_t edgeGuardMaxNow() {
-  if (config.floorCalibrated && config.floorC > 0) {
-    uint16_t dyn = config.floorC / 3;
-    if (dyn > EDGE_RAW_C_MAX) dyn = EDGE_RAW_C_MAX;
-    if (dyn < 40) dyn = 40;
-    return dyn;
-  }
   return EDGE_RAW_C_MAX;
 }
 uint16_t edgeGuardReleaseNow() {
-  if (config.floorCalibrated && config.floorC > 0) {
-    uint16_t dyn = config.floorC / 2;
-    if (dyn > EDGE_RAW_C_RELEASE) dyn = EDGE_RAW_C_RELEASE;
-    const uint16_t mx = edgeGuardMaxNow();
-    if (dyn <= mx) dyn = (uint16_t)(mx + 20);
-    return dyn;
-  }
   return EDGE_RAW_C_RELEASE;
 }
 
@@ -141,7 +128,7 @@ static bool sensorHitImmediate(uint8_t idx) {
 }
 
 void edgeGuardTick(uint16_t rawClear) {
-  if (gameEdgeGuardSuspended()) { s_edgeCount = 0; s_edgeBlocked = false; return; }
+  if (!s_edgeGuardOn || gameEdgeGuardSuspended()) { s_edgeCount = 0; s_edgeBlocked = false; return; }
 
   if (s_edgeBlocked) {
     const uint16_t rel = edgeGuardReleaseNow();

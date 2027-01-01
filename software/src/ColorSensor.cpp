@@ -187,7 +187,7 @@ void colorSensorTask(void* parameter) {
         }
       } else {
         failCount = 0;
-        edgeGuardTick(rawC);
+        edgeGuardTick(rawR);
 
         int r = calibrateColor(rawR, config.blackR, config.whiteR);
         int g = calibrateColor(rawG, config.blackG, config.whiteG);
