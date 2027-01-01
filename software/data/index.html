@@ -9491,7 +9491,7 @@ function updateConnectionUI(isConn, text) {
           return;
         }
         race.hints++;
-        showFeedback('raceFeedback', 'info', ic('bulb') + ' ' + race.task.hint);
+        showFeedback('raceFeedback', 'info', 'Tipp: ' + race.task.hint);
         speak(race.task.hint);
       });
       // Tastatur: 1-9 waehlen eine Antwortkarte, Enter bestaetigt.
@@ -9514,7 +9514,7 @@ function updateConnectionUI(isConn, text) {
         buzz(25);
         const bonus = raceStreakBonus();
         showFeedback('raceFeedback', 'success',
-          bonus > 1 ? 'Richtig! ' + ic('flame') + ' Serie ×' + race.streak + ' (Doppelte Punkte!)' : 'Richtig!');
+          bonus > 1 ? 'Richtig! Serie ×' + race.streak + ' (Doppelte Punkte!)' : 'Richtig!');
         raceStreakChip();
         sendCommand('RACE:STEP:' + Math.round(raceMMPerPoint()));
         race.task = null;
@@ -10657,9 +10657,9 @@ function slalomRefreshUi() {
           updateSlalomReadyState();
         } else if (msg.startsWith('SLALOM:FINISH:')) {
           const color = msg.substring(14);
-          showFeedback('slalomFeedback', 'success', ic('flag') + ' Du hast ' + color + ' erreicht!');
+          showFeedback('slalomFeedback', 'success', 'Du hast ' + color + ' erreicht!');
         } else if (msg === 'SLALOM:MATCH_STARTED') {
-          showFeedback('slalomFeedback', 'success', ic('gamepad') + ' Spiel gestartet!');
+          showFeedback('slalomFeedback', 'success', 'Spiel gestartet!');
           // Setup-Bereiche weg - Zielfarbe folgt gleich
           document.getElementById('slalomSetupArea').style.display = 'none';
           const soloM = document.getElementById('slalomSoloSetupArea');
