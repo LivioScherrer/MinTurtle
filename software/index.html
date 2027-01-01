@@ -3756,11 +3756,184 @@
     .set-more[open] summary::after { transform: rotate(180deg) }
     .set-more-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, .1) }
     .tile { overflow: hidden }
+    /* Doppelten Innentitel auch in Einstellungen ausblenden */
+    #parentBody > .game-title { display: none }
+    /* 4 Tempo-Chips sauber auf einer Zeile (3er-Presets bleiben 3-spaltig) */
+    .speed-presets {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    #distPresets, #settingsRampPresets {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .preset-chip { padding: 8px 6px; font-size: 13px; text-align: center }
+    @media (max-width: 560px) {
+      .speed-presets { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      #distPresets, #settingsRampPresets { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    }
+    /* Roboter von ueberall verbinden: getrennter Punkt im Header wird klickbare Pille */
+    .game-header .conn-dot:not(.connected) {
+      display: inline-flex !important;
+      align-items: center;
+      width: auto;
+      height: 32px;
+      padding: 0 11px 0 24px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform .08s ease, background .12s ease;
+    }
+    .game-header .conn-dot:not(.connected):hover { background: #fdf3df }
+    .game-header .conn-dot:not(.connected):active { transform: translateY(1px) }
+    .game-header .conn-dot:not(.connected)::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      inset: auto;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red-500);
+      border: none;
+      opacity: 1;
+    }
+    .game-header .conn-dot:not(.connected)::after {
+      content: 'Verbinden';
+      position: static;
+      border: none;
+      width: auto;
+      height: auto;
+      transform: none;
+    }
+    @media (max-width: 440px) {
+      .game-header .conn-dot:not(.connected) { padding: 0 9px 0 21px; font-size: 12px; height: 30px }
+      .game-header .conn-dot:not(.connected)::before { left: 8px; width: 8px; height: 8px }
+    }
+    /* Code-Bausteine: klare Hierarchie (Start/STOP gross, Werkzeuge dezent) */
+    .prog-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+    .prog-actions-main {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .prog-actions-main .btn-primary {
+      flex: 1 1 180px;
+      max-width: 280px;
+      font-size: 19px;
+      padding: 13px 22px;
+      background: var(--teal-700);
+      color: #fff;
+    }
+    .prog-actions-main .btn-danger {
+      flex: 0 1 130px;
+      font-size: 18px;
+      padding: 13px 18px;
+    }
+    .prog-actions-tools {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .prog-actions-tools .btn {
+      font-size: 13.5px;
+      padding: 7px 12px;
+      min-height: 36px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    /* Spiele-Kategorien innerhalb #katGrid */
+    .kat-section-title {
+      grid-column: 1 / -1;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--ink-soft);
+      text-align: left;
+      padding: 10px 4px 2px;
+      border-bottom: 2px dashed rgba(31, 26, 20, .14);
+      margin-top: 4px;
+    }
+    .kat-section-title:first-child { margin-top: 0; padding-top: 0 }
+    /* Farb-Kalibrierung: klares Farbfeld neben dem Titel */
+    .cal-step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .cal-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      flex-shrink: 0;
+    }
+    /* Freundliches Tischkanten-/Not-Halt-Banner */
+    .edge-alert-banner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: min(92vw, 560px);
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink);
+      background: #fff2f0;
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .edge-alert-banner[hidden] { display: none !important }
+    .edge-alert-text { display: flex; flex-direction: column; gap: 1px; text-align: left }
+    .edge-alert-title { font-size: 15px; font-weight: 800; color: #8c1d18 }
+    .edge-alert-sub { font-size: 12.5px; color: var(--ink-soft) }
+    .edge-alert-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+    }
   </style>
   <script src="vendor/motion.js"></script>
   <script src="vendor/confetti.js"></script>
 </head>
 <body>
+  <div id="edgeAlertBanner" class="edge-alert-banner" role="alert" aria-live="assertive" hidden>
+    <div class="edge-alert-text">
+      <div class="edge-alert-title">Tischkante erkannt – Roboter gestoppt</div>
+      <div class="edge-alert-sub">Stelle ihn wieder auf den Tisch oder tippe auf «Freigeben».</div>
+    </div>
+    <button type="button" class="btn btn-danger btn-sm" onclick="sendCommand('EDGE:RESET');showEdgeAlert(false)">Freigeben</button>
+    <button type="button" class="edge-alert-close" aria-label="Schliessen" onclick="showEdgeAlert(false)">&times;</button>
+  </div>
   <!-- =========================================================
        ICON-SPRITE
        Alle Symbole der Oberflaeche sind selbst gezeichnet, im gleichen
@@ -4114,7 +4287,7 @@
                 <circle cx="12" cy="12" r="4" fill="#0e6f5b" />
               </svg></div>
             <div>
-              <div class="tile-ttl">Korrigieren</div>
+              <div class="tile-ttl">Farben-Quiz</div>
               <div class="tile-desc">Quiz mit Farb-Plättchen</div>
             </div>
           </div>
@@ -4197,7 +4370,7 @@
                 </svg></div>
               <div>
                 <div class="tile-ttl">Farben kalibrieren</div>
-                <div class="tile-desc">Schwarz, Weiß und Farben einlernen</div>
+                <div class="tile-desc">Schwarz, Weiss und Farben einlernen</div>
               </div>
             </div>
             <div class="tile" data-view="parents" data-cat="setup">
@@ -4405,16 +4578,16 @@
         </div>
       </div>
     </div>
-    <!-- KORRIGIEREN -->
+    <!-- FARBEN-QUIZ -->
     <div id="view-colorquiz" class="view game-view">
       <div class="game-header">
         <button class="back-btn" data-view="dashboard">&larr;</button>
-        <div class="gv-title">Korrigieren</div>
+        <div class="gv-title">Farben-Quiz</div>
         <div class="conn-dot" id="cqConnDot"></div>
       </div>
       <div class="game-body">
         <div class="arena">
-          <div class="game-title">Korrigieren</div>
+          <div class="game-title">Farben-Quiz</div>
           <div class="cq-meta">Aufgabe <span id="cqNumber">1</span> / 10</div>
           <div class="quiz-display" id="cqQuestion">Bereit?</div>
           <div id="cqChoices"></div>
@@ -4764,14 +4937,18 @@
             <div class="prog-col prog-col-prog">
               <div class="prog-section-label">Dein Programm<span class="prog-hint" id="progHint"></span></div>
               <div class="prog-strip" id="progStrip"></div>
-              <div class="prog-buttons">
-                <button class="btn btn-grey btn-lg" id="btnProgClear">Leeren</button>
-      <button class="btn btn-grey btn-lg" onclick="progUseExample()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5h6"/><path d="M10 21.5h4"/><path d="M12 2.8a6.2 6.2 0 0 0-3.6 11.3v1.9h7.2v-1.9A6.2 6.2 0 0 0 12 2.8Z"/></svg>Beispiel</button>
-      <button class="btn btn-grey btn-lg" onclick="progSave()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11L19.5 8.5v11h-15z"/><path d="M8 4.5v5h7v-5"/><path d="M8 19.5v-5h8v5"/></svg>Speichern</button>
-      <button class="btn btn-grey btn-lg" onclick="progLoad()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6l2 2.5h9v9.5h-17z"/><path d="M3.5 7.5v-2h5l1.5 2"/></svg>Laden</button>
-                <button class="btn btn-danger btn-lg" id="btnProgStop">STOP</button>
-                <button class="btn btn-primary btn-lg" id="btnProgRun">Start</button>
-                <button class="btn btn-grey btn-lg" id="btnProgAlign">Ausrichten</button>
+              <div class="prog-actions">
+                <div class="prog-actions-main">
+                  <button class="btn btn-primary btn-lg" id="btnProgRun">Start</button>
+                  <button class="btn btn-danger btn-lg" id="btnProgStop">STOP</button>
+                </div>
+                <div class="prog-actions-tools">
+                  <button class="btn btn-grey" onclick="progUseExample()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.5h6"/><path d="M10 21.5h4"/><path d="M12 2.8a6.2 6.2 0 0 0-3.6 11.3v1.9h7.2v-1.9A6.2 6.2 0 0 0 12 2.8Z"/></svg>Beispiel</button>
+                  <button class="btn btn-grey" onclick="progSave()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11L19.5 8.5v11h-15z"/><path d="M8 4.5v5h7v-5"/><path d="M8 19.5v-5h8v5"/></svg>Speichern</button>
+                  <button class="btn btn-grey" onclick="progLoad()"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6l2 2.5h9v9.5h-17z"/><path d="M3.5 7.5v-2h5l1.5 2"/></svg>Laden</button>
+                  <button class="btn btn-grey" id="btnProgAlign">Ausrichten</button>
+                  <button class="btn btn-grey" id="btnProgClear">Leeren</button>
+                </div>
               </div>
               <div id="progSaved" class="game-desc" style="margin-top:8px;"></div>
             </div>
@@ -5502,7 +5679,13 @@ function updateConnectionUI(isConn, text) {
           btn.textContent = isConn ? '' : 'Neu verbinden';
         }
         btn.style.display = isConn ? 'none' : 'inline-flex';
-        document.querySelectorAll('.conn-dot').forEach(d => d.classList.toggle('connected', isConn));
+        document.querySelectorAll('.conn-dot').forEach(d => {
+          d.classList.toggle('connected', isConn);
+          if (d.closest('.game-header')) {
+            d.title = isConn ? 'Roboter verbunden' : 'Mit dem Roboter verbinden';
+            d.setAttribute('aria-label', d.title);
+          }
+        });
         if (isConn) hideConnectHelp();
         // Ohne Verbindung sind DIST-Anzeige und Notfall-STOP tote Bedienelemente.
         // Sie ausblenden, damit die Kopfzeile ruhig bleibt und die Kacheln
@@ -6859,11 +7042,11 @@ function updateConnectionUI(isConn, text) {
           const b = document.getElementById('btnParkStart');
           b.disabled = false; b.textContent = 'Nochmal';
         } else if (msg === 'PARK:TOUCH') {
-          st.textContent = 'Angestoßen!';
+          st.textContent = 'Angestossen!';
           fx.wrong();
           duelSetPlaying(false);
           parkSetHaltEnabled(false);
-          showFeedback('parkFeedback', 'error', 'Angestoßen! Nächstes Mal früher bremsen.');
+          showFeedback('parkFeedback', 'error', 'Angestossen! Nächstes Mal früher bremsen.');
           const b = document.getElementById('btnParkStart');
           b.disabled = false; b.textContent = 'Nochmal';
         } else if (msg === 'PARK:EMPTY') {
@@ -7666,6 +7849,10 @@ function updateConnectionUI(isConn, text) {
       // Tischkanten-Waechter: immer an (kein Schalter mehr). Der
       // Firmware-Stand ist massgeblich - erst die Antwort EDGE=1 zeigt
       // den Zustand an.
+      function showEdgeAlert(show) {
+        const b = document.getElementById('edgeAlertBanner');
+        if (b) b.hidden = !show;
+      }
       function edgeGuardUiShow(active, clear, emergency) {
         const tgl = document.getElementById('edgeGuardToggle');
         if (tgl) tgl.checked = !!active;
@@ -7688,6 +7875,7 @@ function updateConnectionUI(isConn, text) {
           if (emergency) txt = 'Not-Halt aktiv – Roboter auf den Tisch stellen oder „Not-Halt freigeben“ drücken.';
           st.textContent = txt;
         }
+        if (typeof emergency === 'boolean') showEdgeAlert(emergency);
       }
       function edgeGuardToggleChange(on) {
         sendCommand(on ? 'EDGE:ON' : 'EDGE:OFF');
@@ -7798,7 +7986,7 @@ function updateConnectionUI(isConn, text) {
       const GAME_INTRO = {
         mathrace: { title: 'Mathe-Rennen', sub: 'Rechnen gegen einen Roboter', steps: [
           'Runde wählen, z. B. Sprint', 'Aufgaben richtig lösen', 'Jede richtige Antwort = ein Stück weiter'] },
-        colorquiz: { title: 'Korrigieren', sub: 'Quiz mit Farb-Plättchen', steps: [
+        colorquiz: { title: 'Farben-Quiz', sub: 'Quiz mit Farb-Plättchen', steps: [
           'Quiz starten', 'Aufgaben nacheinander beantworten', 'Am Ende die Korrektur starten'] },
         memory: { title: 'Memory', sub: 'Bewegungen merken', steps: [
           'Roboter-Fahrt ansehen', 'Pfeile in gleicher Reihenfolge tippen', 'Die Reihe wird jede Runde länger'] },
@@ -8121,8 +8309,10 @@ function updateConnectionUI(isConn, text) {
           const view = b.closest('.view');
           const fromId = view ? view.id.replace('view-', '') : '';
           const tile = document.querySelector('.tile[data-view="' + fromId + '"]');
-          if (b.dataset.view === 'dashboard' && fromId !== 'kat' && tile && tile.dataset.cat) {
-            openCategory(tile.dataset.cat);
+          const cat = tile ? tile.dataset.cat : '';
+          const catTiles = cat ? document.querySelectorAll('.tile[data-cat="' + cat + '"]').length : 0;
+          if (b.dataset.view === 'dashboard' && fromId !== 'kat' && cat && catTiles > 1) {
+            openCategory(cat);
           } else {
             nav(b.dataset.view);
           }
@@ -8175,13 +8365,13 @@ function updateConnectionUI(isConn, text) {
             schritte: [
               { title: 'Klasse wählen', detailHtml: 'Die Klassenstufe steht oben rechts neben dem Knopf <b>Hilfe</b> – in jeder Ansicht. Ein Klick, und die Klasse ist sofort gewechselt.' },
               { title: 'Sound', detailHtml: 'Spieleffekte, Vorlesestimme, Vibration und Sterne lassen sich hier an- und ausschalten.' },
-              { title: 'Kalibrierung', detailHtml: 'Öffnet den Assistenten: Schwarz, Weiß und die vier Farben einlernen. Die Werte bleiben im Roboter gespeichert.' },
+              { title: 'Kalibrierung', detailHtml: 'Öffnet den Assistenten: Schwarz, Weiss und die vier Farben einlernen. Die Werte bleiben im Roboter gespeichert.' },
               { title: 'Technik', detailHtml: 'Geometrie (Strecke in mm, Drehung in Grad) und Tempo live vom Roboter abfragen.' },
               { title: 'Daten', detailHtml: 'Fortschritt als Text kopieren oder alles zurücksetzen.' }
             ]
           },
           colorquiz: {
-            titel: 'Korrigieren',
+            titel: 'Farben-Quiz',
             schritte: [
               { title: '10 Fragen beantworten', detailHtml: 'Tippe auf die Farbe, die der Roboter sieht.' },
               { title: 'Plättchen auslegen', detailHtml: 'Lege deine farbigen Plättchen auf den Tisch.' },
@@ -8250,7 +8440,7 @@ function updateConnectionUI(isConn, text) {
             titel: 'Einparken',
             schritte: [
               { title: 'Hindernis aufstellen', detailHtml: 'Stelle eine Schachtel oder ein Buch vor den Roboter und tippe auf <b>Start</b>.' },
-              { title: 'Rechtzeitig bremsen', detailHtml: 'Tippe kurz vor dem Hindernis auf <b>BREMSEN!</b> – ohne anzustoßen.' },
+              { title: 'Rechtzeitig bremsen', detailHtml: 'Tippe kurz vor dem Hindernis auf <b>BREMSEN!</b> – ohne anzustossen.' },
               { title: 'Abstand messen', detailHtml: 'Der Distanz-Sensor misst den Restabstand. Näher dran bringt mehr Punkte!' }
             ]
           },
@@ -9162,8 +9352,10 @@ function updateConnectionUI(isConn, text) {
           edgeGuardUiShow(p[0] === '1', parseInt(p[1], 10), p[3] === '1');
           return true;
         }
-        if (msg === 'EDGE:ON')  { edgeGuardUiShow(true);  return true; }
-        if (msg === 'EDGE:OFF') { edgeGuardUiShow(false); return true; }
+        if (msg === 'EDGE:ON')    { edgeGuardUiShow(true,  0, false); return true; }
+        if (msg === 'EDGE:OFF')   { edgeGuardUiShow(false, 0, false); return true; }
+        if (msg === 'EDGE:STOP')  { edgeGuardUiShow(true,  0, true);  return true; }
+        if (msg === 'EDGE:CLEAR' || msg === 'EDGE:RESET') { showEdgeAlert(false); return true; }
         if (msg.startsWith('SPEED=')) {
           const p = msg.substring(6).split(',');
           const el = document.getElementById('settingsSpeed');
@@ -12427,71 +12619,122 @@ let progPaletteSVal = 0;     // persistente LED-Farbe des S-Blocks in der Palett
       }
       const calStepsData = [
         {
-          title: '1. Schwarzer Untergrund',
-          desc: 'Platziere den Roboter auf einen schwarzen Untergrund (oder halte die Hand vorsichtig über den Sensor). Drücke dann auf "Schwarz messen".',
+          title: '1. Schwarz',
+          swatch: '#1f1a14',
+          desc: 'Stelle den Roboter auf eine schwarze Fläche und tippe auf «Schwarz messen».',
           cmd: 'CAL:BLACK',
           expect: 'CAL:BLACK OK',
-          btnText: 'Schwarz messen (CAL:BLACK)'
+          btnText: 'Schwarz messen'
         },
         {
-          title: '2. Weißer Untergrund',
-          desc: 'Platziere den Roboter auf eine weiße Fläche. Drücke dann auf "Weiß messen".',
+          title: '2. Weiss',
+          swatch: '#ffffff',
+          desc: 'Stelle den Roboter auf eine weisse Fläche und tippe auf «Weiss messen».',
           cmd: 'CAL:WHITE',
           expect: 'CAL:WHITE OK',
-          btnText: 'Weiß messen (CAL:WHITE)'
+          btnText: 'Weiss messen'
         },
         {
-          title: '3. Rote Farbe',
-          desc: 'Halte den Sensor über eine rote Farbkarte oder Markierung. Drücke auf "Rot messen".',
+          title: '3. Rot',
+          swatch: '#e03c31',
+          desc: 'Stelle den Roboter auf eine rote Farbkarte und tippe auf «Rot messen».',
           cmd: 'CAL:RED',
           expect: 'CAL:RED OK',
-          btnText: 'Rot messen (CAL:RED)'
+          btnText: 'Rot messen'
         },
         {
-          title: '4. Gelbe Farbe',
-          desc: 'Halte den Sensor über eine gelbe Farbkarte oder Markierung. Drücke auf "Gelb messen".',
+          title: '4. Gelb',
+          swatch: '#f2c94c',
+          desc: 'Stelle den Roboter auf eine gelbe Farbkarte und tippe auf «Gelb messen».',
           cmd: 'CAL:YELLOW',
           expect: 'CAL:YELLOW OK',
-          btnText: 'Gelb messen (CAL:YELLOW)'
+          btnText: 'Gelb messen'
         },
         {
-          title: '5. Grüne Farbe',
-          desc: 'Halte den Sensor über eine grüne Farbkarte oder Markierung. Drücke auf "Grün messen".',
+          title: '5. Grün',
+          swatch: '#2eb85c',
+          desc: 'Stelle den Roboter auf eine grüne Farbkarte und tippe auf «Grün messen».',
           cmd: 'CAL:GREEN',
           expect: 'CAL:GREEN OK',
-          btnText: 'Grün messen (CAL:GREEN)'
+          btnText: 'Grün messen'
         },
         {
-          title: '6. Blaue Farbe',
-          desc: 'Halte den Sensor über eine blaue Farbkarte oder Markierung. Drücke auf "Blau messen".',
+          title: '6. Blau',
+          swatch: '#2d7dd2',
+          desc: 'Stelle den Roboter auf eine blaue Farbkarte und tippe auf «Blau messen».',
           cmd: 'CAL:BLUE',
           expect: 'CAL:BLUE OK',
-          btnText: 'Blau messen (CAL:BLUE)'
+          btnText: 'Blau messen'
         }
       ];
 
 
       // Bereichsseite oeffnen: die Kacheln der Rubrik werden aus dem
-      // Speicher (#tileStore) in die Seite #katGrid verschoben. Die Kacheln
-      // behalten ihre Listener, weil sie dieselben DOM-Knoten bleiben.
+      // Speicher (#tileStore) in die Seite #katGrid verschoben. Bei Rubriken
+      // mit genau einer Kachel (Fahren / Bauen) direkt in die Ansicht springen.
       const CATEGORY_PAGES = {
         control: { title: 'Fahren', desc: 'Roboter steuern und Sensoren testen' },
         prog: { title: 'Bauen', desc: 'Programme aus Blöcken bauen' },
         games: { title: 'Spielen', desc: 'Wähle ein Spiel' },
         setup: { title: 'Einstellungen', desc: 'Profil, Sensor und Lernen' }
       };
+      const GAME_GROUPS = [
+        { label: 'Rechnen & Lernen', views: ['mathrace', 'colorquiz', 'zahl', 'memory'] },
+        { label: 'Fahren & Sensoren', views: ['slalom', 'ampel', 'geheim', 'park'] }
+      ];
       function openCategory(cat) {
         const page = CATEGORY_PAGES[cat];
         if (!page) return;
         const grid = document.getElementById('katGrid');
         const store = document.getElementById('tileStore');
-        // Erst alles zurueck in den Speicher, dann die Rubrik holen
-        Array.from(grid.children).forEach(t => store.appendChild(t));
-        store.querySelectorAll('.tile[data-cat="' + cat + '"]').forEach(t => grid.appendChild(t));
+        // Erst Kacheln zurueck in den Speicher, Gruppentitel entfernen
+        Array.from(grid.children).forEach(el => {
+          if (el.classList.contains('tile')) store.appendChild(el);
+          else el.remove();
+        });
+        const tiles = Array.from(store.querySelectorAll('.tile[data-cat="' + cat + '"]'));
+        if (tiles.length === 1 && tiles[0].dataset.view) {
+          nav(tiles[0].dataset.view);
+          return;
+        }
+        if (cat === 'games') {
+          const used = new Set();
+          GAME_GROUPS.forEach(grp => {
+            const grpTiles = grp.views
+              .map(v => tiles.find(t => t.dataset.view === v))
+              .filter(Boolean);
+            if (!grpTiles.length) return;
+            const h = document.createElement('div');
+            h.className = 'kat-section-title';
+            h.textContent = grp.label;
+            grid.appendChild(h);
+            grpTiles.forEach(t => { used.add(t); grid.appendChild(t); });
+          });
+          tiles.filter(t => !used.has(t)).forEach(t => grid.appendChild(t));
+        } else {
+          tiles.forEach(t => grid.appendChild(t));
+        }
         document.getElementById('katTitle').textContent = page.title;
         document.getElementById('katDesc').textContent = page.desc;
         nav('kat');
       }
+
+      // Verbindungs-Punkt im Header jeder Ansicht klickbar machen
+      document.querySelectorAll('.game-header .conn-dot').forEach(dot => {
+        dot.setAttribute('role', 'button');
+        dot.setAttribute('tabindex', '0');
+        dot.title = 'Mit dem Roboter verbinden';
+        dot.setAttribute('aria-label', 'Mit dem Roboter verbinden');
+        const trigger = () => {
+          if (connected) return;
+          const b = document.getElementById('btnConnect');
+          if (b) b.click();
+        };
+        dot.addEventListener('click', trigger);
+        dot.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
+        });
+      });
 
 
       function openCalWizard() {
@@ -12542,7 +12785,7 @@ let progPaletteSVal = 0;     // persistente LED-Farbe des S-Blocks in der Palett
             <div style="text-align:center;padding:16px;">
               <div style="margin-bottom:8px;"><svg class="ic ic-lg" aria-hidden="true"><use href="#ic-hourglass"></use></svg></div>
               <div style="font-weight:700;margin-bottom:8px;">Einen Moment ...</div>
-              <p style="color:var(--ink-mute);">Warte auf den Roboter (${calWaitingFor}).</p>
+              <p style="color:var(--ink-mute);">Warte auf den Roboter …</p>
               <button class="btn btn-grey" id="calBtnCancelWait2">Abbrechen</button>
             </div>
             <div class="feedback-msg" data-calmsg="1"></div>
@@ -12561,7 +12804,7 @@ let progPaletteSVal = 0;     // persistente LED-Farbe des S-Blocks in der Palett
           <div style="text-align:center;padding:16px;">
             <div style="margin-bottom:8px;"><svg class="ic ic-lg" aria-hidden="true"><use href="#ic-party"></use></svg></div>
             <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Kalibrierung abgeschlossen!</div>
-            <p style="color:var(--ink-mute);margin-bottom:16px;">Alle Werte wurden im NVS des Roboters gespeichert.</p>
+            <p style="color:var(--ink-mute);margin-bottom:16px;">Alle Farben wurden im Roboter gespeichert.</p>
             <button class="btn btn-primary" id="calBtnDone">Fertig</button>
           </div>
           <div class="feedback-msg" data-calmsg="1"></div>
@@ -12572,8 +12815,11 @@ let progPaletteSVal = 0;     // persistente LED-Farbe des S-Blocks in der Palett
         }
         const s = calStepsData[calStep];
         body.innerHTML = `
-        <div style="font-size:18px;font-weight:700;color:var(--ink);">${s.title}</div>
-        <p style="font-size:14px;color:var(--ink-mute);line-height:1.4;">${s.desc}</p>
+        <div class="cal-step-head">
+          <span class="cal-swatch" style="background:${s.swatch};"></span>
+          <div style="font-size:18px;font-weight:800;color:var(--ink);">${s.title}</div>
+        </div>
+        <p style="font-size:14.5px;color:var(--ink-mute);line-height:1.45;margin:0 0 12px;">${s.desc}</p>
         <div style="display:flex;gap:10px;margin-top:10px;justify-content:space-between;">
           <button class="btn btn-primary" id="calBtnStep" data-cmd="${s.cmd}" data-expect="${s.expect}">${s.btnText}</button>
           ${calStep > 0 ? '<button class="btn btn-grey" id="calBtnBack">Zurück</button>' : ''}
