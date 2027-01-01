@@ -4967,37 +4967,59 @@
       </div>
       <div class="game-body">
         <div class="arena">
-          <div class="game-title">Distanz-Sensor (VL53L0X)</div>
-          <div class="game-desc">Aktuell: <b id="distLive">--</b> &nbsp;|&nbsp; NAH = Roboter stoppt / wartet (Code-Bausteine E4/E5).</div>
-          <div class="mem-status" id="distStatus">Noch nicht abgefragt.</div>
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0;">
-            <span style="font-weight:700;min-width:140px;">Stopp unter (mm):</span>
-            <input type="number" id="distStop" class="quiz-input" style="max-width:130px;min-width:0;" min="50" max="1200" step="10" value="100">
-            <button class="btn btn-primary" onclick="distSetStop()">Setzen</button>
+          <div class="mesh-section">
+            <div class="mesh-section-title">Aktueller Abstand</div>
+            <div style="font-size:38px;font-weight:900;color:var(--ink);margin:6px 0 4px;" id="distLive">--</div>
+            <div class="game-desc" id="distStatus">Misst Hindernisse direkt vor dem Roboter.</div>
+            <div class="set-inline">
+              <button class="btn btn-primary btn-sm" onclick="distMeasure()">Jetzt messen</button>
+            </div>
           </div>
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0;">
-            <span style="font-weight:700;min-width:140px;">Frei ab (mm):</span>
-            <input type="number" id="distFree" class="quiz-input" style="max-width:130px;min-width:0;" min="50" max="1200" step="10" value="130">
-            <button class="btn btn-primary" onclick="distSetFree()">Setzen</button>
+
+          <div class="mesh-section">
+            <div class="mesh-section-title">Abstand zum Stoppen</div>
+            <div class="game-desc">Ab wann der Roboter ein Hindernis als „nah“ erkennt.</div>
+            <div class="speed-presets" id="distPresets">
+              <button type="button" class="preset-chip" onclick="distQuickPreset(80,110)">80 mm · Nah</button>
+              <button type="button" class="preset-chip" onclick="distQuickPreset(100,130)">100 mm · Normal</button>
+              <button type="button" class="preset-chip" onclick="distQuickPreset(150,180)">150 mm · Weit</button>
+            </div>
+            <div class="set-list" style="margin-top:12px;">
+              <div class="set-row">
+                <span class="set-row-info">
+                  <span class="set-row-title">Stoppt unter (mm)</span>
+                  <span class="set-row-sub">Mindestens 50 mm</span>
+                </span>
+                <span style="display:flex;gap:6px;align-items:center;">
+                  <input type="number" id="distStop" class="quiz-input" style="min-width:86px;max-width:100px;" min="50" max="1200" step="10" value="100">
+                  <button class="btn btn-primary btn-sm" onclick="distSetStop()">Setzen</button>
+                </span>
+              </div>
+              <div class="set-row">
+                <span class="set-row-info">
+                  <span class="set-row-title">Wieder frei ab (mm)</span>
+                  <span class="set-row-sub">Etwas grösser als der Stopp-Abstand</span>
+                </span>
+                <span style="display:flex;gap:6px;align-items:center;">
+                  <input type="number" id="distFree" class="quiz-input" style="min-width:86px;max-width:100px;" min="50" max="1200" step="10" value="130">
+                  <button class="btn btn-primary btn-sm" onclick="distSetFree()">Setzen</button>
+                </span>
+              </div>
+            </div>
           </div>
-          <div class="game-desc">Frei-Abstand muss ueber Stopp-Abstand liegen (Hysterese gegen Flackern). Wird im Roboter gespeichert. Unter ~50 mm ist der Sensor blind — Schwellen bitte darueber.</div>
-          <div class="game-title" style="margin-top:8px;">Kalibrieren (5, 10, 20 cm)</div>
-          <div class="game-desc">Weisses Blatt nacheinander genau auf <b>5 cm</b>, <b>10 cm</b> und <b>20 cm</b> vor den Sensor halten und jeweils messen. Aus den drei Messwerten rechnet der Roboter die Korrektur.</div>
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0;">
-            <button class="btn btn-primary" id="btnDistCal3" onclick="distCal3Next()">Kalibrieren starten</button>
-          </div>
-          <div class="game-desc" id="distCal3State">Noch nicht kalibriert.</div>
-          <div class="game-title" style="margin-top:8px;">Diagnose</div>
-          <!-- Auf der SCHUELERSEITE bewusst ohne Knopf: DISTDIAG liefert eine
-               Rau-Zeilen fuer die Fehlersuche (Sensor-Adresse, Modus,
-               Range-Status, Fehlerzaehler) und gehoert nicht in den
-               Unterricht. Abruf in Edu_V2_dev.html (Entwicklerseite) oder im
-               seriellen Monitor (115200 baud). "Jetzt messen" bleibt, das ist
-               eine sinnvolle Kontrolle beim Einlernen. -->
-          <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0;">
-            <button class="btn btn-primary" onclick="distMeasure()">Jetzt messen</button>
-          </div>
-          <div class="feedback-msg" id="distFeedback"></div>
+
+          <details class="set-more">
+            <summary>Genauigkeit kalibrieren (optional)</summary>
+            <div class="set-more-body" style="text-align:center;">
+              <div class="game-desc">Weisses Blatt nacheinander auf <b>5 cm</b>, <b>10 cm</b> und <b>20 cm</b> vor den Sensor halten.</div>
+              <div class="set-inline">
+                <button class="btn btn-primary btn-sm" id="btnDistCal3" onclick="distCal3Next()">Kalibrieren starten</button>
+              </div>
+              <div class="game-desc" id="distCal3State" style="margin-top:8px;">Noch nicht kalibriert.</div>
+            </div>
+          </details>
+
+          <div class="feedback-msg" id="distFeedback" style="margin-top:10px;"></div>
         </div>
       </div>
     </div>
@@ -9153,6 +9175,15 @@ function updateConnectionUI(isConn, text) {
         }
         if (msg.startsWith('FLOOR=')) return true;   // gelernt, nicht anzuzeigen
         return false;
+      }
+      function distQuickPreset(stopMm, freeMm) {
+        const s = document.getElementById('distStop');
+        const f = document.getElementById('distFree');
+        if (s) s.value = stopMm;
+        if (f) f.value = freeMm;
+        sendCommand('OBSDIST:' + stopMm);
+        setTimeout(() => sendCommand('OBSREL:' + freeMm), 120);
+        distFeedback('Abstand gesetzt: Stopp < ' + stopMm + ' mm, frei ab ' + freeMm + ' mm.');
       }
       function distMeasure() {
         sendCommand('DIST?');
